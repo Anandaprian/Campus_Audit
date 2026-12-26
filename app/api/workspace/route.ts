@@ -1,81 +1,40 @@
-import { NextResponse } from 'next/server';
-import {
-  appendLogs,
-  deleteZone,
-  getActiveMode,
-  getDataset,
-  resetDemoDataset,
-  setActiveMode,
-  upsertBill,
-  upsertTask,
-  upsertZone,
-} from '@/lib/workspaceStore';
-import type {
-  CampusBill,
-  ConservationTask,
-  UtilityLog,
-  WorkspaceMode,
-  Zone,
-} from '@/lib/catalog';
-
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-export async function GET() {
+import { NextRequest, NextResponse } from 'next/server';
+import { getWorkspace, resetDemoWorkspace, saveWorkspace } from '@/lib/workspaceStore';
+import type { CampusWorkspace } from '@/lib/catalog';
+
+export async function GET(req: NextRequest) {
+  const modeParam = req.nextUrl.searchParams.get('mode') === 'DEMO' ? 'DEMO' : 'REAL';
+  const workspace = getWorkspace(modeParam);
+  return NextResponse.json({ mode: modeParam, workspace });
+}
+
+export async function PUT(req: NextRequest) {
   try {
-    const activeMode = getActiveMode();
-    const data = getDataset(activeMode);
-    return NextResponse.json({ activeMode, data });
+    const body = await req.json();
+    const mode = body.mode === 'DEMO' ? 'DEMO' : 'REAL';
+    const workspace = body.workspace as CampusWorkspace;
+    if (!workspace || !workspace.college) {
+      return NextResponse.json({ error: 'Invalid workspace payload' }, { status: 400 });
+    }
+    const saved = saveWorkspace(mode, workspace);
+    return NextResponse.json({ mode, workspace: saved });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Failed to load workspace' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const body = await request.json();
-    const action = body?.action as string | undefined;
-    const currentMode = getActiveMode();
-
-    switch (action) {
-      case 'switchMode': {
-        const mode: WorkspaceMode = body.mode === 'real' ? 'real' : 'demo';
-        const data = setActiveMode(mode);
-        return NextResponse.json({ activeMode: mode, data });
-      }
-      case 'resetDemo': {
-        const data = resetDemoDataset();
-        return NextResponse.json({ activeMode: currentMode, data: currentMode === 'demo' ? data : getDataset(currentMode) });
-      }
-      case 'upsertZone': {
-        const data = upsertZone(currentMode, body.zone as Zone);
-        return NextResponse.json({ activeMode: currentMode, data });
-      }
-      case 'deleteZone': {
-        const data = deleteZone(currentMode, String(body.zoneId));
-        return NextResponse.json({ activeMode: currentMode, data });
-      }
-      case 'upsertBill': {
-        const data = upsertBill(currentMode, body.bill as CampusBill);
-        return NextResponse.json({ activeMode: currentMode, data });
-      }
-      case 'upsertTask': {
-        const data = upsertTask(currentMode, body.task as ConservationTask);
-        return NextResponse.json({ activeMode: currentMode, data });
-      }
-      case 'appendLogs': {
-        const data = appendLogs(currentMode, (body.logs ?? []) as UtilityLog[]);
-        return NextResponse.json({ activeMode: currentMode, data });
-      }
-      default:
-        return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
+    const body = await req.json();
+    if (body.action === 'reset-demo') {
+      const workspace = resetDemoWorkspace();
+      return NextResponse.json({ mode: 'DEMO', workspace });
     }
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Workspace request failed' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: String(err) }, { status: 500 });
   }
 }
