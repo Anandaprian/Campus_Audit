@@ -2,7 +2,7 @@
 
 **Hackathon Track:** HLT-EI-15 / Track 3
 
-Unified Next.js App Router + SQLite (`better-sqlite3`) system combining zero-hardware Indian campus utility intake (HT electricity bills, diesel logs, solar sheets, water tankers, WhatsApp ground-staff bot, legacy CSV) with a 3-node non-invasive hardware kit (ESP32/LoRa CT Clamp, Overhead Tank Ultrasonic + Pump Clamp, Central Waste Weighing Pad) and a built-in Virtual Sensor Twin.
+A software-first Next.js App Router + SQLite (`better-sqlite3`) system for Indian campus utility auditing and conservation tracking. It turns existing campus records—electricity bills, diesel logs, solar sheets, water tankers, WhatsApp ground-staff notes, and legacy Excel/CSV files—into structured anomaly detection, before/after M&V proof, and NAAC Criterion 7 evidence packs.
 
 ## Quick Start (Local Laptop or College Server)
 
@@ -32,23 +32,6 @@ SQLite (`data/campus_audit.db`) uses WAL mode and requires a persistent disk. Ru
 
 - **AI Assistance:** AI coding assistants (including Gemini/Antigravity) were used during development to scaffold boilerplate Next.js pages, UI components, and CSV export helpers. All audit formulas, baseline-freezing logic, 3-way anomaly detection thresholds, M&V calculations, and compliance disclosures were reviewed, tested, and verified by the team.
 - **Reused Open-Source Components:** Built with Next.js 14 (App Router), React, TypeScript, Tailwind CSS, Recharts, Lucide React, `better-sqlite3`, and SheetJS (`xlsx`). All domain math, 3-way anomaly detection, baseline freezing, and M&V logic are custom-written for CampusAudit OS.
-
-## Sending a Real ESP32 / LoRa Hardware Packet
-
-```bash
-curl -X POST http://localhost:3000/api/hardware/ingest \
-  -H "Content-Type: application/json" \
-  -d '{
-    "node_id": "NODE-B2-ELEC",
-    "zone_id": 1,
-    "resource_type": "ELECTRICITY",
-    "sensor_type": "HW_CT_CLAMP",
-    "power_kw": 14.6,
-    "elec_kwh": 4.82,
-    "grid_online": true,
-    "is_simulated": false
-  }'
-```
 
 ## Included Pages
 

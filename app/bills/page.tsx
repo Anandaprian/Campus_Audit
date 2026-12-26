@@ -1,11 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Download, FileSpreadsheet, Upload } from 'lucide-react';
+import { FileSpreadsheet, Upload } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { GuideBanner } from '@/components/GuideBanner';
+import { TermTip } from '@/components/TermTip';
 import { useWorkspace } from '@/components/WorkspaceProvider';
-import { extractBillFieldsFromText, fmtInr, getAllRooms } from '@/lib/catalog';
+import {
+  extractBillFieldsFromText,
+  fmtInr,
+  freezeMonthBaselines,
+  getAllRooms,
+  nowIsoTimestamp,
+} from '@/lib/catalog';
 
 interface ParsedRow {
   row: number;
@@ -33,8 +40,17 @@ export default function BillsAndExcelPage() {
     powerFactor: number;
     penaltyInr: number;
     amountInr: number;
+    manualEnergyInr: string;
+    manualFixedInr: string;
     dieselLiters: number;
+    dgHours: string;
+    solarKwh: string;
     tankerLoads: number;
+    totalWaterKl: string;
+    rainwaterStpKl: string;
+    totalWasteKg: string;
+    wasteDisposalRoute: string;
+    evidenceRef: string;
   } | null>(null);
 
   // Excel / CSV state
@@ -64,7 +80,18 @@ export default function BillsAndExcelPage() {
         file.name,
         workspace.college.tariffPerKwh
       );
-      setDraft(extracted);
+      setDraft({
+        ...extracted,
+        manualEnergyInr: '',
+        manualFixedInr: '',
+        dgHours: '',
+        solarKwh: '',
+        totalWaterKl: '',
+        rainwaterStpKl: '',
+        totalWasteKg: '',
+        wasteDisposalRoute: '',
+        evidenceRef: file.name,
+      });
       setScanStatus(
         extracted.foundCount > 0
           ? `Auto-read ${extracted.foundCount} fields from file. Please verify below.`
@@ -78,21 +105,50 @@ export default function BillsAndExcelPage() {
   function saveBill(e: React.FormEvent) {
     e.preventDefault();
     if (!draft) return;
+    const now = nowIsoTimestamp();
+    const parseOptNum = (s: string) => {
+      const t = s.trim();
+      if (!t) return null;
+      const n = Number(t);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    };
+
     updateWorkspace((prev) => {
+      const idx = prev.bills.findIndex((b) => b.month === draft.month);
+      const existing = idx !== -1 ? prev.bills[idx] : null;
       const record = {
-        id: 'bill_' + Date.now(),
+        id: existing?.id || 'bill_' + Date.now(),
         type: 'ELECTRICITY',
-        solarKwh: 0,
+        solarKwh: parseOptNum(draft.solarKwh) ?? existing?.solarKwh ?? 0,
         source: 'SCANNED BILL',
-        fileName: scanFileName || 'Manual Entry',
-        ...draft,
+        fileName: scanFileName || draft.evidenceRef.trim() || existing?.fileName || 'Manual Entry',
+        evidenceRef: draft.evidenceRef.trim() || scanFileName || existing?.evidenceRef || '',
+        month: draft.month,
+        kwh: Number(draft.kwh) || 0,
+        maxDemandKva: Number(draft.maxDemandKva) || 0,
+        powerFactor: Number(draft.powerFactor) || 0.95,
+        penaltyInr: Number(draft.penaltyInr) || 0,
+        amountInr: Number(draft.amountInr) || 0,
+        manualEnergyInr: parseOptNum(draft.manualEnergyInr),
+        manualFixedInr: parseOptNum(draft.manualFixedInr),
+        dieselLiters: Number(draft.dieselLiters) || 0,
+        dgHours: parseOptNum(draft.dgHours),
+        tankerLoads: Number(draft.tankerLoads) || 0,
+        totalWaterKl: parseOptNum(draft.totalWaterKl),
+        rainwaterStpKl: parseOptNum(draft.rainwaterStpKl),
+        totalWasteKg: parseOptNum(draft.totalWasteKg),
+        wasteDisposalRoute: draft.wasteDisposalRoute || '',
+        createdAt: existing?.createdAt || now,
+        updatedAt: now,
+        isEdited: Boolean(existing),
       };
-      const idx = prev.bills.findIndex((b) => b.month === record.month);
       if (idx !== -1) prev.bills[idx] = record;
       else prev.bills.push(record);
+      // FIX 1.2: Freeze expected baselines for this month (never overwrites existing frozen baseline)
+      freezeMonthBaselines(prev, record.month);
       return prev;
     });
-    showToast(`Saved bill for ${draft.month}!`);
+    showToast(`Saved bill for ${draft.month} & froze monthly baseline snapshot!`);
     setDraft(null);
     setScanFileName('');
   }
@@ -104,8 +160,10 @@ export default function BillsAndExcelPage() {
     for (let i = 0; i < line.length; i++) {
       const ch = line[i];
       if (ch === '"') {
-        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-        else inQ = !inQ;
+        if (inQ && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else inQ = !inQ;
       } else if (ch === ',' && !inQ) {
         out.push(cur.trim());
         cur = '';
@@ -122,7 +180,32 @@ export default function BillsAndExcelPage() {
     if (ymd) return `${ymd[1]}-${ymd[2].padStart(2, '0')}`;
     const mmy = s.match(/^(\d{1,2})[/\-.](\d{4})$/);
     if (mmy) return `${mmy[2]}-${mmy[1].padStart(2, '0')}`;
-    const mMap: Record<string, number> = { jan:1, january:1, feb:2, february:2, mar:3, march:3, apr:4, april:4, may:5, jun:6, june:6, jul:7, july:7, aug:8, august:8, sep:9, sept:9, september:9, oct:10, october:10, nov:11, november:11, dec:12, december:12 };
+    const mMap: Record<string, number> = {
+      jan: 1,
+      january: 1,
+      feb: 2,
+      february: 2,
+      mar: 3,
+      march: 3,
+      apr: 4,
+      april: 4,
+      may: 5,
+      jun: 6,
+      june: 6,
+      jul: 7,
+      july: 7,
+      aug: 8,
+      august: 8,
+      sep: 9,
+      sept: 9,
+      september: 9,
+      oct: 10,
+      october: 10,
+      nov: 11,
+      november: 11,
+      dec: 12,
+      december: 12,
+    };
     const txt = s.toLowerCase().match(/^([a-z]+)[\s\-,]+(\d{2,4})$/);
     if (txt && mMap[txt[1]]) return `${txt[2].length === 2 ? '20' + txt[2] : txt[2]}-${String(mMap[txt[1]]).padStart(2, '0')}`;
     const pd = Date.parse(s);
@@ -144,8 +227,14 @@ export default function BillsAndExcelPage() {
     const headers = splitCsvLine(lines[0]);
     const norm = headers.map((h) => h.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
     const findIdx = (keys: string[]) => {
-      for (const k of keys) { const i = norm.findIndex((h) => h === k); if (i !== -1) return i; }
-      for (const k of keys) { const i = norm.findIndex((h) => h.includes(k)); if (i !== -1) return i; }
+      for (const k of keys) {
+        const i = norm.findIndex((h) => h === k);
+        if (i !== -1) return i;
+      }
+      for (const k of keys) {
+        const i = norm.findIndex((h) => h.includes(k));
+        if (i !== -1) return i;
+      }
       return -1;
     };
     const zIdx = findIdx(['zone name', 'building', 'block', 'room', 'zone', 'location']);
@@ -235,6 +324,9 @@ export default function BillsAndExcelPage() {
     if (!previewRows) return;
     const clean = previewRows.filter((r) => !r.err);
     let createdCount = 0;
+    const now = nowIsoTimestamp();
+    const monthsTouched = new Set<string>();
+
     updateWorkspace((prev) => {
       const existingNames = new Set(getAllRooms(prev).map((x) => x.room.name.toLowerCase()));
       clean.forEach((r) => {
@@ -261,12 +353,18 @@ export default function BillsAndExcelPage() {
           wasteWetKg: Number(r.wet) || 0,
           wasteDryKg: Number(r.dry) || 0,
           source: 'UPLOADED EXCEL',
+          createdAt: now,
+          updatedAt: now,
+          isEdited: false,
         });
+        monthsTouched.add(r.month);
       });
+      // FIX 1.2: Freeze baselines for every imported month
+      monthsTouched.forEach((m) => freezeMonthBaselines(prev, m));
       return prev;
     });
     setPreviewRows(null);
-    showToast(`Saved ${clean.length} clean rows${createdCount ? ` and auto-created ${createdCount} room(s)` : ''}!`);
+    showToast(`Saved ${clean.length} clean rows & froze baselines for ${monthsTouched.size} month(s)${createdCount ? ` (created ${createdCount} room)` : ''}!`);
   }
 
   return (
@@ -278,27 +376,27 @@ export default function BillsAndExcelPage() {
           </nav>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Bills &amp; Excel Upload</h1>
           <p className="text-sm text-slate-600">
-            Scan monthly Electricity Board bills, log diesel or water tankers, or upload existing Excel (.xlsx) audit sheets directly.
+            Upload a monthly bill or an Excel sheet and we'll find anomalies.
           </p>
         </div>
         <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs font-semibold">
           <button type="button" onClick={() => setTab('SCAN')} className={`px-3 py-1.5 rounded-md ${tab === 'SCAN' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
-            1. Bill Scanner
+            1. Enter monthly bill
           </button>
           <button type="button" onClick={() => setTab('EXCEL')} className={`px-3 py-1.5 rounded-md ${tab === 'EXCEL' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
-            2. Excel / CSV Upload
+            2. Or upload Excel / CSV
           </button>
           <button type="button" onClick={() => setTab('HISTORY')} className={`px-3 py-1.5 rounded-md ${tab === 'HISTORY' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
-            3. Saved Bills ({sortedBills.length})
+            3. View saved bills ({sortedBills.length})
           </button>
         </div>
       </div>
 
-      <GuideBanner text="Upload a real monthly Electricity Board bill (PDF, Photo, or Text) to pull units, peak load, and hidden Power Factor fines — or use Excel / CSV Upload to import your college's .xlsx spreadsheet directly." />
+      <GuideBanner text="Saving a bill or importing an Excel month automatically freezes that month's expected baseline in SQLite so future appliance edits never distort historical comparisons." />
 
       {tab === 'SCAN' && (
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Scan Monthly Electricity, Diesel &amp; Water Bill</h2>
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">1</span>Enter Monthly Bill (Scan or Type)</h2>
           <div className="p-5 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/40 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-sm font-bold text-slate-900">Step 1: Upload your bill file (PDF, JPG, PNG, or TXT)</div>
@@ -319,7 +417,22 @@ export default function BillsAndExcelPage() {
                   setScanFileName('Manual Entry');
                   setDraft({
                     month: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
-                    kwh: 0, maxDemandKva: 0, powerFactor: 0.95, penaltyInr: 0, amountInr: 0, dieselLiters: 0, tankerLoads: 0,
+                    kwh: 0,
+                    maxDemandKva: 0,
+                    powerFactor: 0.95,
+                    penaltyInr: 0,
+                    amountInr: 0,
+                    manualEnergyInr: '',
+                    manualFixedInr: '',
+                    dieselLiters: 0,
+                    tankerLoads: 0,
+                    dgHours: '',
+                    solarKwh: '',
+                    totalWaterKl: '',
+                    rainwaterStpKl: '',
+                    totalWasteKg: '',
+                    wasteDisposalRoute: '',
+                    evidenceRef: '',
                   });
                 }}
                 className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold"
@@ -332,7 +445,25 @@ export default function BillsAndExcelPage() {
                   onClick={() => {
                     setScanFileName('TANGEDCO_HT_Jan_2027.pdf');
                     setScanStatus('Auto-read 5 fields from sample TANGEDCO bill.');
-                    setDraft({ month: '2027-01', kwh: 5620, maxDemandKva: 410, powerFactor: 0.88, penaltyInr: 14200, amountInr: 61970, dieselLiters: 95, tankerLoads: 4 });
+                    setDraft({
+                      month: '2027-01',
+                      kwh: 5620,
+                      maxDemandKva: 410,
+                      powerFactor: 0.88,
+                      penaltyInr: 14200,
+                      amountInr: 61970,
+                      manualEnergyInr: '',
+                      manualFixedInr: '',
+                      dieselLiters: 95,
+                      tankerLoads: 4,
+                      dgHours: '12',
+                      solarKwh: '780',
+                      totalWaterKl: '',
+                      rainwaterStpKl: '150',
+                      totalWasteKg: '',
+                      wasteDisposalRoute: 'Composted',
+                      evidenceRef: 'TANGEDCO_HT_Jan_2027.pdf',
+                    });
                   }}
                   className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold"
                 >
@@ -355,11 +486,11 @@ export default function BillsAndExcelPage() {
                   <input type="number" value={draft.kwh} onChange={(e) => setDraft({ ...draft, kwh: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Peak Demand (kVA)</label>
+                  <label className="block font-semibold text-slate-600 mb-1"><TermTip label="Highest Spike (Max Demand kVA)" tip="Max Demand is the highest power spike recorded in the month. Exceeding sanctioned load causes extra charges." /></label>
                   <input type="number" value={draft.maxDemandKva} onChange={(e) => setDraft({ ...draft, maxDemandKva: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Power Efficiency (PF)</label>
+                  <label className="block font-semibold text-slate-600 mb-1"><TermTip label="Power Efficiency (PF)" tip="Power Factor (PF) measures how efficiently electricity is used. Keeping PF at 0.90 or higher avoids monthly EB penalties." /></label>
                   <input type="number" step="0.01" value={draft.powerFactor} onChange={(e) => setDraft({ ...draft, powerFactor: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
                 </div>
                 <div>
@@ -379,9 +510,146 @@ export default function BillsAndExcelPage() {
                   <input type="number" value={draft.tankerLoads} onChange={(e) => setDraft({ ...draft, tankerLoads: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
                 </div>
               </div>
+
+              {/* Optional Exact Bill Line Items & Campus Water/Waste Totals (Fixes 2.2, 2.3, 2.4) */}
+              <div className="pt-2 border-t border-slate-200 space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Optional: Exact EB Split &amp; Campus-Wide Water / Waste Totals
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Exact Energy Charge (₹)</label>
+                    <input
+                      type="number"
+                      placeholder="Leave blank to estimate"
+                      value={draft.manualEnergyInr}
+                      onChange={(e) => setDraft({ ...draft, manualEnergyInr: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Exact Fixed / Demand (₹)</label>
+                    <input
+                      type="number"
+                      placeholder="Leave blank to estimate"
+                      value={draft.manualFixedInr}
+                      onChange={(e) => setDraft({ ...draft, manualFixedInr: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Total Campus Water (kL)</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="Optional main water meter"
+                      value={draft.totalWaterKl}
+                      onChange={(e) => setDraft({ ...draft, totalWaterKl: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Total Campus Waste (kg)</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="Optional total waste log"
+                      value={draft.totalWasteKg}
+                      onChange={(e) => setDraft({ ...draft, totalWasteKg: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Solar Generated (kWh)</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="Optional rooftop solar"
+                      value={draft.solarKwh}
+                      onChange={(e) => setDraft({ ...draft, solarKwh: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">
+                      DG Run Hours {draft.dieselLiters > 0 && Number(draft.dgHours) > 0 ? `(${(draft.dieselLiters / Number(draft.dgHours)).toFixed(1)} L/hr)` : ''}
+                    </label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="For L/run-hour check"
+                      value={draft.dgHours}
+                      onChange={(e) => setDraft({ ...draft, dgHours: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Rainwater / STP Recycled (kL)</label>
+                    <input
+                      type="number"
+                      step="any"
+                      placeholder="Optional harvested/STP"
+                      value={draft.rainwaterStpKl}
+                      onChange={(e) => setDraft({ ...draft, rainwaterStpKl: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-600 mb-1">Waste Disposal Route</label>
+                    <select
+                      value={draft.wasteDisposalRoute}
+                      onChange={(e) => setDraft({ ...draft, wasteDisposalRoute: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white"
+                    >
+                      <option value="">Not specified</option>
+                      <option value="Composted">Composted</option>
+                      <option value="Recycled">Recycled</option>
+                      <option value="Municipal">Municipal</option>
+                      <option value="Incineration">Incineration</option>
+                      <option value="Mixed / Unconfirmed">Mixed / Unconfirmed</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="pt-2 flex flex-wrap items-end gap-3">
+                  <div className="flex-1 min-w-[220px]">
+                    <label className="block font-semibold text-slate-600 mb-1">
+                      Primary Proof Reference (Bill Scan, Tanker Receipt, or Weighment Slip)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. TANGEDCO_Dec.pdf, Tanker_Receipt_04.jpg, Weighslip_12.pdf"
+                      value={draft.evidenceRef}
+                      onChange={(e) => setDraft({ ...draft, evidenceRef: e.target.value })}
+                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white"
+                    />
+                  </div>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold">
+                    <Upload className="w-3.5 h-3.5" />
+                    Attach Scan / Receipt
+                    <input
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png,.webp,.txt,.csv"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setScanFileName(f.name);
+                          setDraft({ ...draft, evidenceRef: draft.evidenceRef ? `${draft.evidenceRef} · ${f.name}` : f.name });
+                          showToast(`Attached primary proof file "${f.name}".`);
+                        }
+                      }}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
               <div className="flex gap-2">
-                <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Confirm &amp; Save Bill</button>
-                <button type="button" onClick={() => setDraft(null)} className="px-3 py-2 rounded-lg bg-white border border-slate-300 font-semibold">Cancel</button>
+                <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                  Confirm &amp; Save Bill
+                </button>
+                <button type="button" onClick={() => setDraft(null)} className="px-3 py-2 rounded-lg bg-white border border-slate-300 font-semibold">
+                  Cancel
+                </button>
               </div>
             </form>
           )}
@@ -390,7 +658,7 @@ export default function BillsAndExcelPage() {
 
       {tab === 'EXCEL' && (
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Upload Past Excel (.xlsx / .xls) or CSV Records</h2>
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px]">2</span>Or Upload Excel (.xlsx / .xls) or CSV</h2>
           <div className="p-4 rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-sm font-bold text-slate-900">Step 1: Choose an Excel (.xlsx / .xls) or CSV file</div>
@@ -425,7 +693,11 @@ export default function BillsAndExcelPage() {
                 }}
                 className="border rounded px-2 py-1 bg-white font-semibold"
               >
-                {excelSheets.map((s) => <option key={s} value={s}>{s}</option>)}
+                {excelSheets.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
               </select>
             </div>
           )}
@@ -466,7 +738,15 @@ export default function BillsAndExcelPage() {
           {previewRows && (
             <div className="overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b"><tr><th className="p-2">Row</th><th className="p-2">Room</th><th className="p-2">Month</th><th className="p-2">Power</th><th className="p-2">Status</th></tr></thead>
+                <thead className="bg-slate-50 border-b">
+                  <tr>
+                    <th className="p-2">Row</th>
+                    <th className="p-2">Room</th>
+                    <th className="p-2">Month</th>
+                    <th className="p-2">Power</th>
+                    <th className="p-2">Status</th>
+                  </tr>
+                </thead>
                 <tbody className="divide-y tabular-nums">
                   {previewRows.map((r) => (
                     <tr key={r.row} className={r.err ? 'bg-red-50' : ''}>
@@ -486,24 +766,60 @@ export default function BillsAndExcelPage() {
 
       {tab === 'HISTORY' && (
         <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h2 className="text-base font-bold text-slate-900">Saved Monthly Bills</h2>
+          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-white text-[10px]">3</span>View Saved Bills</h2>
           {sortedBills.length === 0 ? (
-            <p className="text-xs text-slate-500">No bills saved yet.</p>
+            <div className="p-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-2">
+              <div className="text-sm font-bold text-slate-900">No bills yet.</div>
+              <p className="text-xs text-slate-600">Enter a monthly bill or upload an Excel sheet to see anomalies.</p>
+              <button type="button" onClick={() => setTab('SCAN')} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+                Add first bill →
+              </button>
+            </div>
           ) : (
             <div className="overflow-x-auto border border-slate-200 rounded-lg">
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-50 border-b">
-                  <tr><th className="p-2.5">Month</th><th className="p-2.5">Units</th><th className="p-2.5">Peak (kVA)</th><th className="p-2.5">PF</th><th className="p-2.5">EB Fine</th><th className="p-2.5">Amount</th></tr>
+                  <tr>
+                    <th className="p-2.5">Month</th>
+                    <th className="p-2.5">Units</th>
+                    <th className="p-2.5">Peak (kVA)</th>
+                    <th className="p-2.5">PF</th>
+                    <th className="p-2.5">EB Fine</th>
+                    <th className="p-2.5">Amount</th>
+                    <th className="p-2.5">Solar / DG / STP / Waste Route</th>
+                    <th className="p-2.5">Primary Proof &amp; Trail</th>
+                  </tr>
                 </thead>
                 <tbody className="divide-y tabular-nums">
                   {sortedBills.map((b) => (
                     <tr key={b.id} className={b.penaltyInr > 0 ? 'bg-red-50/50' : ''}>
-                      <td className="p-2.5 font-semibold">{b.month}</td>
+                      <td className="p-2.5 font-semibold">
+                        {b.month}
+                        {b.isEdited && (
+                          <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">
+                            ✏ Edited
+                          </span>
+                        )}
+                      </td>
                       <td className="p-2.5">{b.kwh.toLocaleString('en-IN')}</td>
                       <td className="p-2.5">{b.maxDemandKva}</td>
                       <td className={`p-2.5 font-semibold ${b.powerFactor < 0.9 ? 'text-red-700' : 'text-emerald-700'}`}>{b.powerFactor}</td>
                       <td className="p-2.5 font-semibold text-red-700">{fmtInr(b.penaltyInr)}</td>
                       <td className="p-2.5 font-semibold">{fmtInr(b.amountInr)}</td>
+                      <td className="p-2.5 text-[11px] text-slate-600 space-y-0.5">
+                        {b.solarKwh > 0 && <div>Solar: <strong>{b.solarKwh} kWh</strong></div>}
+                        {b.dgHours && b.dgHours > 0 ? (
+                          <div>DG: {b.dieselLiters} L / {b.dgHours} hr ({(b.dieselLiters / b.dgHours).toFixed(1)} L/hr)</div>
+                        ) : null}
+                        {b.rainwaterStpKl ? <div>STP/Rainwater: {b.rainwaterStpKl} kL</div> : null}
+                        {b.wasteDisposalRoute ? <div>Waste route: <strong>{b.wasteDisposalRoute}</strong></div> : null}
+                      </td>
+                      <td className="p-2.5 text-[11px] text-slate-500 space-y-0.5">
+                        {(b.evidenceRef || b.fileName) && (
+                          <div className="font-medium text-slate-700">📎 {b.evidenceRef || b.fileName}</div>
+                        )}
+                        <div>{b.updatedAt ? `Last edited: ${b.updatedAt}` : b.createdAt ? `Saved: ${b.createdAt}` : 'Recorded'}</div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
