@@ -221,6 +221,21 @@ export function initializeSchema(db: Database.Database): void {
       phone TEXT,
       email TEXT NOT NULL UNIQUE
     );
+
+    CREATE TABLE IF NOT EXISTS monthly_baselines (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      mode_key TEXT NOT NULL DEFAULT 'REAL',
+      room_id TEXT NOT NULL,
+      period_month TEXT NOT NULL,
+      expected_elec_kwh REAL NOT NULL DEFAULT 0,
+      expected_water_kl REAL NOT NULL DEFAULT 0,
+      expected_waste_kg REAL NOT NULL DEFAULT 0,
+      tariff_snapshot REAL NOT NULL DEFAULT 8.5,
+      occupancy_snapshot INTEGER NOT NULL DEFAULT 0,
+      operating_days_snapshot INTEGER NOT NULL DEFAULT 22,
+      frozen_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE(mode_key, room_id, period_month)
+    );
   `);
 }
 
