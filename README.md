@@ -37,7 +37,7 @@ CampusAudit OS is a local-first web application designed for Indian colleges and
 - **Styling & Charts:** Tailwind CSS, Recharts, Lucide Icons
 - **File Parsing:** SheetJS (`xlsx`) for `.xlsx`/`.xls`/`.csv` spreadsheets
 - **Database:** SQLite (`better-sqlite3`) for local-first storage
-- **Future Expansion (Phase 2):** REST endpoint (`/api/hardware/ingest`) for live ESP32 sensor feeds post-hackathon
+
 
 ---
 
