@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { Copy } from 'lucide-react';
 import { GuideBanner } from '@/components/GuideBanner';
+import { TermTip } from '@/components/TermTip';
 import { useWorkspace } from '@/components/WorkspaceProvider';
 import {
   APPLIANCE_CATALOG,
@@ -247,7 +248,7 @@ export default function RoomsPage() {
           </nav>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Buildings, Floors &amp; Rooms</h1>
           <p className="text-sm text-slate-600">
-            Build your real campus structure, pick appliances, and choose how frequently each appliance runs from auto-templates.
+            Tell us what's on each floor, and we'll calculate what it should cost.
           </p>
         </div>
         <div className="text-right text-xs bg-white border border-slate-200 rounded-lg px-3.5 py-2 tabular-nums">
@@ -264,7 +265,7 @@ export default function RoomsPage() {
         {/* Left Tree */}
         <div className="lg:col-span-4 space-y-4">
           <form onSubmit={addBuilding} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-600">1. Add Building / Block</div>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">1</span>Add Building / Block</div>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -281,9 +282,19 @@ export default function RoomsPage() {
           </form>
 
           <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Your Campus Tree</div>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-white text-[10px]">2</span>Add Floors &amp; Pick a Room</div>
             {workspace.buildings.length === 0 ? (
-              <p className="text-xs text-slate-500 py-2">No buildings yet. Add your first building above.</p>
+              <div className="p-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center space-y-2">
+                <div className="text-xs font-bold text-slate-900">No rooms yet.</div>
+                <p className="text-[11px] text-slate-600">Add a building, then add floors and rooms inside it.</p>
+                <button
+                  type="button"
+                  onClick={() => document.querySelector<HTMLInputElement>('input[placeholder*="Science Block"]')?.focus()}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold"
+                >
+                  Add first building →
+                </button>
+              </div>
             ) : (
               <div className="space-y-3">
                 {workspace.buildings.map((b) => (
@@ -390,7 +401,7 @@ export default function RoomsPage() {
           {activeBuilding && activeFloor ? (
             <form onSubmit={addRoom} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
               <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                2. Add a Room on <span className="text-emerald-700">{activeBuilding.name} → {activeFloor.name}</span>
+                <span className="inline-flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">3</span><span>Add Room on <span className="text-emerald-700">{activeBuilding.name} → {activeFloor.name}</span></span></span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
                 <input
