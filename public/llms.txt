@@ -1,0 +1,11 @@
+# CampusAudit OS
+
+> Campus energy, water, and waste audit software for Indian colleges and institutes.
+
+## Core Pages
+- `/` — Home Overview: Real Campus Mode (starts at 0 with 3-step setup) and isolated Demo Mode toggle, KPI cards, and monthly usage vs. target chart.
+- `/rooms` — Buildings, Floors & Rooms: Build your real campus hierarchy and pick appliances from a 21-item Indian college appliance catalog with automatic kWh and rupee math.
+- `/bills` — Bills & Excel Upload: Scan monthly Electricity Board bills (PDF/photo/text) with 5-second verification and import .xlsx/.xls/.csv spreadsheets directly.
+- `/tasks` — Repairs & WhatsApp: Track conservation fixes, preventive maintenance, and verified monthly rupee savings.
+- `/reports` — Audit & NAAC Reports: Print-ready NAAC Criterion 7 energy, water, and waste audit pack plus JSON backup export.
+- `/methodology` — How It Works & Math: Plain-English formulas for appliance load, Power Factor fines, and post-hackathon ESP32 sensor readiness.
