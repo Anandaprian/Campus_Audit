@@ -1,177 +1,246 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
+  Activity,
   ArrowLeft,
+  BookOpen,
   Building2,
-  Calculator,
-  CheckCircle2,
+  ClipboardCheck,
+  FileBarChart2,
   FileSpreadsheet,
-  FileText,
+  FlaskConical,
+  Layers,
   LayoutDashboard,
-  Leaf,
+  Menu,
+  PlayCircle,
   RotateCcw,
-  Wrench,
+  X,
 } from 'lucide-react';
 import { useWorkspace } from './WorkspaceProvider';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Overview', icon: LayoutDashboard },
-  { href: '/rooms', label: 'Buildings & Rooms', icon: Building2 },
-  { href: '/bills', label: 'Bills & Excel', icon: FileSpreadsheet },
-  { href: '/tasks', label: 'Repairs', icon: Wrench },
-  { href: '/reports', label: 'NAAC Reports', icon: FileText },
-  { href: '/methodology', label: 'How It Works', icon: Calculator },
+  { href: '/', label: 'Home Overview', icon: LayoutDashboard },
+  { href: '/rooms', label: 'Buildings, Floors & Rooms', icon: Layers },
+  { href: '/bills', label: 'Bills & Excel Upload', icon: FileSpreadsheet },
+  { href: '/tasks', label: 'Repairs & Before/After', icon: ClipboardCheck },
+  { href: '/reports', label: 'Audit & NAAC Reports', icon: FileBarChart2 },
+  { href: '/methodology', label: 'How It Works & Math', icon: BookOpen },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { activeMode, data, switchMode, resetDemo, toasts } = useWorkspace();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const { mode, workspace, toast, clearToast, switchMode, resetDemo } = useWorkspace();
+
   const isHome = pathname === '/';
+  const isDemo = mode === 'DEMO';
+
+  function handleBack() {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-[#f6f7f5] text-slate-900">
       {/* Desktop Sidebar */}
-      <aside className="print-hide fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/80 bg-white md:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-            <Leaf className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold leading-tight text-slate-900">CampusAudit OS</p>
-            <p className="text-xs text-slate-500">Resource Audit Suite</p>
-          </div>
+      <aside className="no-print hidden lg:flex lg:flex-col w-64 bg-[#0b1220] text-slate-100 shrink-0 border-r border-slate-800/80">
+        <div className="p-5 border-b border-slate-800/80">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
+              <Activity className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div>
+              <div className="font-bold text-base tracking-tight text-white leading-tight">CampusAudit OS</div>
+              <div className="text-[11px] text-slate-400">Campus Resource Audit</div>
+            </div>
+          </Link>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+        <nav aria-label="Main Navigation" className="flex-1 p-3.5 space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
             return (
               <Link
-                key={href}
-                href={href}
-                className={`flex min-h-[42px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition ${
                   active
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-4">
-          <p className="truncate text-xs font-medium text-slate-700">
-            {data?.profile.campusName ?? 'Campus Workspace'}
-          </p>
-          <p className="text-[11px] text-slate-400">
-            {activeMode === 'demo' ? 'Isolated sample data' : 'Live local SQLite storage'}
+        <div className="p-4 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-1">
+          <div className="font-semibold text-slate-200">Zero-Hardware Audit Engine</div>
+          <p className="leading-relaxed">
+            Powered by monthly utility bills, Excel/CSV sub-meter logs, room appliance inventories, and frozen monthly baselines.
           </p>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="md:pl-64">
-        <header className="print-hide sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur md:px-6">
-          <div className="flex items-center gap-3">
-            {!isHome && (
-              <Link
-                href="/"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                aria-label="Back to Overview"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-            )}
-            <span className="text-sm font-semibold text-slate-900 md:hidden">CampusAudit OS</span>
-            <span className="hidden text-sm text-slate-500 md:inline">
-              {activeMode === 'demo' ? 'Exploring sample college data' : 'Real campus workspace'}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-0.5 text-xs font-medium">
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+          <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]" />
+          <aside className="relative z-10 w-72 max-w-[82vw] h-full bg-[#0b1220] text-slate-100 flex flex-col shadow-xl">
+            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+              <span className="font-bold text-sm text-white">CampusAudit OS</span>
               <button
                 type="button"
-                onClick={() => void switchMode('real')}
-                className={`rounded-full px-3 py-1.5 transition ${
-                  activeMode === 'real'
-                    ? 'bg-white text-emerald-700 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="p-1.5 rounded text-slate-300 hover:bg-slate-800"
               >
-                Real Campus
-              </button>
-              <button
-                type="button"
-                onClick={() => void switchMode('demo')}
-                className={`rounded-full px-3 py-1.5 transition ${
-                  activeMode === 'demo'
-                    ? 'bg-amber-100 text-amber-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Demo Mode
+                <X className="w-4 h-4" />
               </button>
             </div>
+            <nav aria-label="Mobile Navigation" className="flex-1 p-3 space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold ${
+                      active ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </aside>
+        </div>
+      )}
 
-            {activeMode === 'demo' && (
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {isDemo && (
+          <div className="no-print bg-amber-50 border-b border-amber-200 px-4 lg:px-6 py-2">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="w-4 h-4 text-amber-700 shrink-0" />
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold text-[10px] tracking-wide">
+                  [DEMO DATA]
+                </span>
+                <span>
+                  <strong>Demo Mode Active:</strong> You are exploring synthetic sample college data. Your Real Campus records stay untouched.
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={resetDemo}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-amber-300 text-amber-950 font-semibold hover:bg-amber-100/60"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset Demo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode('REAL')}
+                  className="px-2.5 py-1 rounded-md bg-[#0b1220] text-white font-semibold hover:bg-slate-800"
+                >
+                  Switch to Real Campus
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 lg:px-6 py-3">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
-                onClick={() => void resetDemo()}
-                title="Reset demo data"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <Menu className="w-4 h-4" />
               </button>
-            )}
+              {!isHome && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Back
+                </button>
+              )}
+              <div className="min-w-0">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  {isDemo ? 'Demo Practice Campus' : 'Real Campus Workspace'}
+                </div>
+                <div className="text-sm font-bold text-slate-900 truncate">
+                  {workspace?.college.name
+                    ? `${workspace.college.name}${workspace.college.city ? ' · ' + workspace.college.city : ''}`
+                    : 'My College (Start at 0 — Set Up Below)'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {isDemo && (
+                <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-950 border border-amber-300">
+                  [DEMO DATA]
+                </span>
+              )}
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${
+                  isDemo
+                    ? 'bg-amber-50 text-amber-900 border-amber-300'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${isDemo ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                {isDemo ? 'Demo Mode' : 'Real Mode'}
+              </span>
+              <button
+                type="button"
+                onClick={() => switchMode(isDemo ? 'REAL' : 'DEMO')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition"
+              >
+                {isDemo ? <Building2 className="w-3.5 h-3.5" /> : <PlayCircle className="w-3.5 h-3.5" />}
+                {isDemo ? 'Back to Real Campus' : 'Try Demo Mode'}
+              </button>
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:px-6 md:pb-10">{children}</main>
-      </div>
-
-      {/* Mobile Bottom Nav */}
-      <nav className="print-hide fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-slate-200 bg-white py-1.5 md:hidden">
-        {NAV_ITEMS.slice(0, 5).map(({ href, label, icon: Icon }) => {
-          const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex min-w-[56px] flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium ${
-                active ? 'text-emerald-700' : 'text-slate-500'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{label.split(' ')[0]}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Toast Stack */}
-      <div className="print-hide fixed bottom-20 right-4 z-50 flex flex-col gap-2 md:bottom-5">
-        {toasts.map((toast) => (
+        {toast && (
           <div
-            key={toast.id}
-            className={`flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-white shadow-lg ${
-              toast.tone === 'error'
-                ? 'bg-rose-600'
-                : toast.tone === 'info'
-                ? 'bg-slate-800'
-                : 'bg-emerald-600'
-            }`}
+            role="status"
+            aria-live="polite"
+            className="no-print fixed bottom-5 right-5 z-50 max-w-md bg-[#0b1220] text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-xs flex items-center justify-between gap-3"
           >
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{toast.text}</span>
+            <span>{toast}</span>
+            <button type="button" onClick={clearToast} className="text-slate-300 hover:text-white font-semibold">
+              Close
+            </button>
           </div>
-        ))}
+        )}
+
+        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">{children}</main>
       </div>
     </div>
   );

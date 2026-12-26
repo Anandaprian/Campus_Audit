@@ -1,28 +1,30 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 import { WorkspaceProvider } from '@/components/WorkspaceProvider';
 import { AppShell } from '@/components/AppShell';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-});
-
 export const metadata: Metadata = {
-  title: 'CampusAudit OS — Standardized Resource Audit Workflow',
+  title: 'CampusAudit OS — Real Campus Energy, Water & Waste Audit',
   description:
-    'Local-first monthly electricity, water, and waste audit workflow for Indian colleges with fair normalization, anomaly alerts, and NAAC Criterion 7 reports.',
+    'Simple campus energy, water, and waste audit software for Indian colleges. Build real buildings, floors, rooms, and appliances with usage frequency templates, scan bills, upload Excel sheets, and generate NAAC Criterion 7 reports.',
+  alternates: { canonical: 'https://campusaudit.local/' },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'CampusAudit OS',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    description:
+      'Campus energy, water, and waste audit platform for Indian colleges with room-by-room appliance modeling, bill scanning, Excel upload, and NAAC Criterion 7 reporting.',
+  };
+
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="font-sans">
+    <html lang="en">
+      <body className="bg-slate-50 text-slate-900 antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <WorkspaceProvider>
           <AppShell>{children}</AppShell>
         </WorkspaceProvider>

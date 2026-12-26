@@ -1,104 +1,101 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import type { WorkspaceDataset, WorkspaceMode } from '@/lib/catalog';
-
-interface ToastMessage {
-  id: number;
-  text: string;
-  tone: 'success' | 'info' | 'error';
-}
+import type { CampusWorkspace } from '@/lib/catalog';
 
 interface WorkspaceContextValue {
-  activeMode: WorkspaceMode;
-  data: WorkspaceDataset | null;
+  mode: 'REAL' | 'DEMO';
+  workspace: CampusWorkspace | null;
   loading: boolean;
-  error: string | null;
-  toasts: ToastMessage[];
-  refresh: () => Promise<void>;
-  mutate: (payload: Record<string, unknown>, successMsg?: string) => Promise<void>;
-  switchMode: (mode: WorkspaceMode) => Promise<void>;
+  toast: string;
+  showToast: (msg: string) => void;
+  clearToast: () => void;
+  switchMode: (target: 'REAL' | 'DEMO') => Promise<void>;
+  updateWorkspace: (updater: (prev: CampusWorkspace) => CampusWorkspace) => Promise<void>;
   resetDemo: () => Promise<void>;
-  notify: (text: string, tone?: ToastMessage['tone']) => void;
 }
 
-const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(undefined);
+const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-  const [activeMode, setActiveMode] = useState<WorkspaceMode>('demo');
-  const [data, setData] = useState<WorkspaceDataset | null>(null);
+  const [mode, setMode] = useState<'REAL' | 'DEMO'>('REAL');
+  const [workspace, setWorkspace] = useState<CampusWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [toast, setToast] = useState('');
 
-  const notify = useCallback((text: string, tone: ToastMessage['tone'] = 'success') => {
-    const id = Date.now() + Math.floor(Math.random() * 1000);
-    setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
   }, []);
 
-  const refresh = useCallback(async () => {
+  const clearToast = useCallback(() => setToast(''), []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(''), 4500);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const fetchMode = useCallback(async (target: 'REAL' | 'DEMO') => {
+    setLoading(true);
     try {
-      setLoading(true);
-      setError(null);
-      const res = await fetch('/api/workspace', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Unable to load workspace data');
-      const json = await res.json();
-      setActiveMode(json.activeMode);
-      setData(json.data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unexpected error');
+      const res = await fetch(`/api/workspace?mode=${target}`, { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        setWorkspace(json.workspace);
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
-  const mutate = useCallback(
-    async (payload: Record<string, unknown>, successMsg?: string) => {
-      try {
-        setError(null);
-        const res = await fetch('/api/workspace', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Action failed');
-        setActiveMode(json.activeMode);
-        setData(json.data);
-        if (successMsg) notify(successMsg, 'success');
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Action failed';
-        setError(msg);
-        notify(msg, 'error');
-      }
-    },
-    [notify]
-  );
+  useEffect(() => {
+    fetchMode(mode);
+  }, [mode, fetchMode]);
 
   const switchMode = useCallback(
-    async (mode: WorkspaceMode) => {
-      await mutate(
-        { action: 'switchMode', mode },
-        mode === 'real' ? 'Switched to Real Campus Mode' : 'Switched to Demo Mode'
+    async (target: 'REAL' | 'DEMO') => {
+      setMode(target);
+      showToast(
+        target === 'DEMO'
+          ? 'Switched to Demo Mode (sample practice data). Your real campus data is safe.'
+          : 'Switched back to Real Campus Mode.'
       );
     },
-    [mutate]
+    [showToast]
+  );
+
+  const updateWorkspace = useCallback(
+    async (updater: (prev: CampusWorkspace) => CampusWorkspace) => {
+      setWorkspace((prev) => {
+        if (!prev) return prev;
+        const next = updater(structuredClone(prev));
+        fetch('/api/workspace', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, workspace: next }),
+        }).catch(() => {});
+        return next;
+      });
+    },
+    [mode]
   );
 
   const resetDemo = useCallback(async () => {
-    await mutate({ action: 'resetDemo' }, 'Demo sample data restored');
-  }, [mutate]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    const res = await fetch('/api/workspace', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset-demo' }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (mode === 'DEMO') setWorkspace(json.workspace);
+      showToast('Demo Mode reset back to clean sample data.');
+    }
+  }, [mode, showToast]);
 
   return (
     <WorkspaceContext.Provider
-      value={{ activeMode, data, loading, error, toasts, refresh, mutate, switchMode, resetDemo, notify }}
+      value={{ mode, workspace, loading, toast, showToast, clearToast, switchMode, updateWorkspace, resetDemo }}
     >
       {children}
     </WorkspaceContext.Provider>
