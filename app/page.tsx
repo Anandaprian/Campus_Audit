@@ -4,6 +4,12 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  clampDaysToMonth,
+  formatMonthLabel,
+  getCurrentMonthKey,
+  getDaysInMonth,
+} from '@/lib/dateUtils';
+import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
@@ -83,18 +89,14 @@ export default function HomeOverviewPage() {
   const [loadKva, setLoadKva] = useState(500);
   const [diesel, setDiesel] = useState(94);
 
-  // Calendar event quick-add state
-  const [calMonth, setCalMonth] = useState('2026-12');
+  // Calendar event quick-add state (defaults to real-time current month)
+  const [calMonth, setCalMonth] = useState(() => getCurrentMonthKey());
   const [calType, setCalType] = useState<'HOLIDAY' | 'EVENT'>('HOLIDAY');
   const [calTitle, setCalTitle] = useState('');
   const [calDays, setCalDays] = useState(3);
   const [calScope, setCalScope] = useState('ALL_CAMPUS');
 
-  const daysInSelectedMonth = useMemo(() => {
-    const parts = calMonth.split('-').map(Number);
-    if (parts.length !== 2 || !parts[0] || !parts[1]) return 31;
-    return new Date(parts[0], parts[1], 0).getDate();
-  }, [calMonth]);
+  const daysInSelectedMonth = useMemo(() => getDaysInMonth(calMonth), [calMonth]);
 
   const isDemo = mode === 'DEMO';
   const summary = useMemo(() => (workspace ? getCampusSummary(workspace) : null), [workspace]);
@@ -1114,11 +1116,7 @@ export default function HomeOverviewPage() {
                       onChange={(e) => {
                         const nextMonth = e.target.value;
                         setCalMonth(nextMonth);
-                        const parts = nextMonth.split('-').map(Number);
-                        if (parts.length === 2 && parts[0] && parts[1]) {
-                          const maxDays = new Date(parts[0], parts[1], 0).getDate();
-                          setCalDays((prev) => Math.min(prev, maxDays));
-                        }
+                        setCalDays((prev) => clampDaysToMonth(prev, nextMonth));
                       }}
                       className="portal-input w-full"
                     />
@@ -1180,6 +1178,9 @@ export default function HomeOverviewPage() {
                         </option>
                       ))}
                     </select>
+                  </div>
+                  <div className="text-[12px] text-[#47596b]">
+                    {formatMonthLabel(calMonth)} allows 1–{daysInSelectedMonth} days.
                   </div>
                   <button type="submit" className="w-full portal-btn-primary">
                     Add Calendar Adjustment
