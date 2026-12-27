@@ -64,7 +64,7 @@ export default function BillsAndExcelPage() {
   const [previewRows, setPreviewRows] = useState<ParsedRow[] | null>(null);
 
   if (loading || !workspace) {
-    return <div className="p-6 text-sm text-slate-500">Loading bills &amp; Excel upload...</div>;
+    return <div className="p-6 text-[14px] text-[#47596b]">Loading bills &amp; Excel upload...</div>;
   }
 
   const sortedBills = [...workspace.bills].sort((a, b) => b.month.localeCompare(a.month));
@@ -369,44 +369,71 @@ export default function BillsAndExcelPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-1">
-            Home Overview / <span className="text-slate-800 font-semibold">Bills &amp; Excel Upload</span>
-          </nav>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Bills &amp; Excel Upload</h1>
-          <p className="text-sm text-slate-600">
-            Upload a monthly bill or an Excel sheet and we'll find anomalies.
-          </p>
-        </div>
-        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs font-semibold">
-          <button type="button" onClick={() => setTab('SCAN')} className={`px-3 py-1.5 rounded-md ${tab === 'SCAN' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
-            1. Enter monthly bill
-          </button>
-          <button type="button" onClick={() => setTab('EXCEL')} className={`px-3 py-1.5 rounded-md ${tab === 'EXCEL' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
-            2. Or upload Excel / CSV
-          </button>
-          <button type="button" onClick={() => setTab('HISTORY')} className={`px-3 py-1.5 rounded-md ${tab === 'HISTORY' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
-            3. View saved bills ({sortedBills.length})
-          </button>
-        </div>
+      <div>
+        <nav aria-label="Breadcrumb" className="text-[13px] text-[#47596b] mb-1">
+          Home Overview / <span className="text-[#17324d] font-semibold">Bills &amp; Excel Upload</span>
+        </nav>
+        <h1 className="portal-page-title">Bills &amp; Excel Upload</h1>
+        <p className="text-[14px] text-[#47596b] mt-1">
+          Upload a monthly bill or an Excel sheet and we'll find anomalies.
+        </p>
+      </div>
+
+      {/* Underlined tabs */}
+      <div className="border-b border-[#d5dce3] flex flex-wrap gap-6 text-[14px]">
+        <button
+          type="button"
+          onClick={() => setTab('SCAN')}
+          className={`pb-3 border-b-2 transition-colors ${
+            tab === 'SCAN'
+              ? 'border-[#17324d] text-[#17324d] font-bold'
+              : 'border-transparent text-[#47596b] hover:text-[#17324d] font-medium'
+          }`}
+        >
+          1. Enter monthly bill
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('EXCEL')}
+          className={`pb-3 border-b-2 transition-colors ${
+            tab === 'EXCEL'
+              ? 'border-[#17324d] text-[#17324d] font-bold'
+              : 'border-transparent text-[#47596b] hover:text-[#17324d] font-medium'
+          }`}
+        >
+          2. Or upload Excel / CSV
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('HISTORY')}
+          className={`pb-3 border-b-2 transition-colors ${
+            tab === 'HISTORY'
+              ? 'border-[#17324d] text-[#17324d] font-bold'
+              : 'border-transparent text-[#47596b] hover:text-[#17324d] font-medium'
+          }`}
+        >
+          3. View saved bills ({sortedBills.length})
+        </button>
       </div>
 
       <GuideBanner text="Saving a bill or importing an Excel month automatically freezes that month's expected baseline in SQLite so future appliance edits never distort historical comparisons." />
 
       {tab === 'SCAN' && (
-        <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">1</span>Enter Monthly Bill (Scan or Type)</h2>
-          <div className="p-5 rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/40 flex flex-wrap items-center justify-between gap-3">
+        <section className="card-surface p-5 space-y-5">
+          <h2 className="portal-section-title flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">1</span>
+            Enter Monthly Bill (Scan or Type)
+          </h2>
+          <div className="p-5 rounded-[2px] border border-dashed border-[#b8c5d1] bg-[#f8fafb] flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold text-slate-900">Step 1: Upload your bill file (PDF, JPG, PNG, or TXT)</div>
-              <div className="text-xs text-slate-600">
+              <div className="text-[15px] font-bold text-[#17324d]">Step 1: Upload your bill file (PDF, JPG, PNG, or TXT)</div>
+              <div className="text-[14px] text-[#47596b] mt-0.5">
                 {scanFileName ? `${scanFileName} — ${scanStatus}` : 'We read the bill text automatically and open a 5-second edit box to verify every number.'}
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
-                <Upload className="w-3.5 h-3.5" />
+            <div className="flex flex-wrap gap-2.5">
+              <label className="portal-btn-primary cursor-pointer inline-flex items-center gap-2">
+                <Upload className="w-4 h-4" />
                 Choose Bill File
                 <input type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" onChange={handleBillUpload} className="hidden" />
               </label>
@@ -435,7 +462,7 @@ export default function BillsAndExcelPage() {
                     evidenceRef: '',
                   });
                 }}
-                className="px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold"
+                className="portal-btn-secondary"
               >
                 Type Bill Manually
               </button>
@@ -465,7 +492,7 @@ export default function BillsAndExcelPage() {
                       evidenceRef: 'TANGEDCO_HT_Jan_2027.pdf',
                     });
                   }}
-                  className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold"
+                  className="portal-btn-secondary"
                 >
                   Load Sample TANGEDCO Bill
                 </button>
@@ -474,104 +501,108 @@ export default function BillsAndExcelPage() {
           </div>
 
           {draft && (
-            <form onSubmit={saveBill} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4 text-xs">
-              <div className="font-bold text-sm text-slate-900">Step 2: Quick 5-Second Review Before Saving</div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <form onSubmit={saveBill} className="p-5 rounded-[2px] bg-[#f8fafb] border border-[#d5dce3] space-y-5">
+              <div className="portal-section-title">Step 2: Quick 5-Second Review Before Saving</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Month (YYYY-MM)</label>
-                  <input value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Month (YYYY-MM)</label>
+                  <input value={draft.month} onChange={(e) => setDraft({ ...draft, month: e.target.value })} className="w-full portal-input" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Electricity Units (kWh)</label>
-                  <input type="number" value={draft.kwh} onChange={(e) => setDraft({ ...draft, kwh: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Electricity Units (kWh)</label>
+                  <input type="number" value={draft.kwh} onChange={(e) => setDraft({ ...draft, kwh: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1"><TermTip label="Highest Spike (Max Demand kVA)" tip="Max Demand is the highest power spike recorded in the month. Exceeding sanctioned load causes extra charges." /></label>
-                  <input type="number" value={draft.maxDemandKva} onChange={(e) => setDraft({ ...draft, maxDemandKva: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
+                    <TermTip label="Highest Spike (Max Demand kVA)" tip="Max Demand is the highest power spike recorded in the month. Exceeding sanctioned load causes extra charges." />
+                  </label>
+                  <input type="number" value={draft.maxDemandKva} onChange={(e) => setDraft({ ...draft, maxDemandKva: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1"><TermTip label="Power Efficiency (PF)" tip="Power Factor (PF) measures how efficiently electricity is used. Keeping PF at 0.90 or higher avoids monthly EB penalties." /></label>
-                  <input type="number" step="0.01" value={draft.powerFactor} onChange={(e) => setDraft({ ...draft, powerFactor: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
+                    <TermTip label="Power Efficiency (PF)" tip="Power Factor (PF) measures how efficiently electricity is used. Keeping PF at 0.90 or higher avoids monthly EB penalties." />
+                  </label>
+                  <input type="number" step="0.01" value={draft.powerFactor} onChange={(e) => setDraft({ ...draft, powerFactor: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Total Bill Amount (₹)</label>
-                  <input type="number" value={draft.amountInr} onChange={(e) => setDraft({ ...draft, amountInr: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Total Bill Amount (₹)</label>
+                  <input type="number" value={draft.amountInr} onChange={(e) => setDraft({ ...draft, amountInr: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">EB Penalty / Fine (₹)</label>
-                  <input type="number" value={draft.penaltyInr} onChange={(e) => setDraft({ ...draft, penaltyInr: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">EB Penalty / Fine (₹)</label>
+                  <input type="number" value={draft.penaltyInr} onChange={(e) => setDraft({ ...draft, penaltyInr: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Diesel Bought (Liters)</label>
-                  <input type="number" value={draft.dieselLiters} onChange={(e) => setDraft({ ...draft, dieselLiters: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Diesel Bought (Liters)</label>
+                  <input type="number" value={draft.dieselLiters} onChange={(e) => setDraft({ ...draft, dieselLiters: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Water Tankers (12kL)</label>
-                  <input type="number" value={draft.tankerLoads} onChange={(e) => setDraft({ ...draft, tankerLoads: Number(e.target.value) })} className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums" />
+                  <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Water Tankers (12kL)</label>
+                  <input type="number" value={draft.tankerLoads} onChange={(e) => setDraft({ ...draft, tankerLoads: Number(e.target.value) })} className="w-full portal-input tabular-nums" />
                 </div>
               </div>
 
               {/* Optional Exact Bill Line Items & Campus Water/Waste Totals (Fixes 2.2, 2.3, 2.4) */}
-              <div className="pt-2 border-t border-slate-200 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="pt-4 border-t border-[#d5dce3] space-y-4">
+                <div className="text-[13px] font-bold text-[#47596b]">
                   Optional: Exact EB Split &amp; Campus-Wide Water / Waste Totals
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Exact Energy Charge (₹)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Exact Energy Charge (₹)</label>
                     <input
                       type="number"
                       placeholder="Leave blank to estimate"
                       value={draft.manualEnergyInr}
                       onChange={(e) => setDraft({ ...draft, manualEnergyInr: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Exact Fixed / Demand (₹)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Exact Fixed / Demand (₹)</label>
                     <input
                       type="number"
                       placeholder="Leave blank to estimate"
                       value={draft.manualFixedInr}
                       onChange={(e) => setDraft({ ...draft, manualFixedInr: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Total Campus Water (kL)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Total Campus Water (kL)</label>
                     <input
                       type="number"
                       step="any"
                       placeholder="Optional main water meter"
                       value={draft.totalWaterKl}
                       onChange={(e) => setDraft({ ...draft, totalWaterKl: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Total Campus Waste (kg)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Total Campus Waste (kg)</label>
                     <input
                       type="number"
                       step="any"
                       placeholder="Optional total waste log"
                       value={draft.totalWasteKg}
                       onChange={(e) => setDraft({ ...draft, totalWasteKg: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Solar Generated (kWh)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Solar Generated (kWh)</label>
                     <input
                       type="number"
                       step="any"
                       placeholder="Optional rooftop solar"
                       value={draft.solarKwh}
                       onChange={(e) => setDraft({ ...draft, solarKwh: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
                       DG Run Hours {draft.dieselLiters > 0 && Number(draft.dgHours) > 0 ? `(${(draft.dieselLiters / Number(draft.dgHours)).toFixed(1)} L/hr)` : ''}
                     </label>
                     <input
