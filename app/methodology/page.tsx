@@ -49,20 +49,20 @@ export default function MethodologyPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-1">
-            Home Overview / <span className="text-slate-800 font-semibold">How It Works &amp; Math</span>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <nav aria-label="Breadcrumb" className="text-[13px] text-[var(--muted)]">
+            Home Overview / <span className="text-[var(--navy)] font-semibold">How It Works &amp; Math</span>
           </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">How It Works, Benchmarks &amp; Disclosures</h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="portal-page-title">How It Works, Benchmarks &amp; Disclosures</h1>
             {isDemo && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold tracking-wide">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] bg-[#fdf7eb] text-[#5c3c06] border border-[#d6b368] text-[12px] font-bold">
                 [DEMO DATA]
               </span>
             )}
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="text-[14px] text-[var(--muted)]">
             How every number is calculated, where benchmarks come from, and what the app cannot do.
           </p>
         </div>
@@ -70,85 +70,95 @@ export default function MethodologyPage() {
 
       <GuideBanner text="No black-box AI guesses! Below are the exact formulas, Indian standards, a live 100-month false-positive noise test, and full data & limitation disclosures." />
 
-      {/* Core Formulas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">1. Appliance Power &amp; Frozen Monthly Baselines</h2>
-          <p className="text-slate-600 leading-relaxed">
+      {/* Core Formulas — 2x2 Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[14px]">
+        <article className="card-surface p-5 space-y-3">
+          <h2 className="portal-section-title pb-2.5 border-b border-[var(--row-line)]">
+            1. Appliance Power &amp; Frozen Monthly Baselines
+          </h2>
+          <p className="text-[var(--muted)] leading-relaxed">
             For every appliance in a room, monthly electricity units (kWh) are modeled as:
           </p>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-800">
+          <div className="p-3.5 rounded-[2px] bg-[#eef2f5] border border-[var(--border)] border-l-[3px] border-l-[var(--navy)] font-mono text-[13px] text-[var(--text)]">
             Monthly kWh = (Watts × Qty × Hours/Day × Days/Month × Duty Factor) ÷ 1,000
           </div>
-          <p className="text-slate-600">
+          <p className="text-[var(--muted)] leading-relaxed">
             When you save a monthly bill or import an Excel sheet, that month&apos;s expected baseline is <strong>frozen in SQLite</strong> so adding new rooms or appliances later never rewrites history.
           </p>
         </article>
 
-        <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">2. Real 3-Way Anomaly Check &amp; Confidence</h2>
-          <p className="text-slate-600 leading-relaxed">
+        <article className="card-surface p-5 space-y-3">
+          <h2 className="portal-section-title pb-2.5 border-b border-[var(--row-line)]">
+            2. Real 3-Way Anomaly Check &amp; Confidence
+          </h2>
+          <p className="text-[var(--muted)] leading-relaxed">
             Findings are evaluated across 3 independent checks: (1) <strong>Actual vs. Frozen Expected</strong> (&gt;12% Elec / &gt;15% Water &amp; Waste), (2) <strong>3-Month Rolling Median Trend</strong> (&gt;1.20×), and (3) <strong>Room-Type Benchmark</strong> (&gt;1.20×).
           </p>
-          <ul className="list-disc pl-4 text-slate-600 space-y-1">
-            <li><strong>HIGH:</strong> ≥2 checks fire AND ≥3 months of history exist.</li>
-            <li><strong>MEDIUM:</strong> 1 check fires OR only 2 months of history exist.</li>
-            <li><strong>LOW:</strong> ≤1 month of history OR main-bill/total-campus fallback only.</li>
-          </ul>
+          <div className="p-3.5 rounded-[2px] bg-[#eef2f5] border border-[var(--border)] border-l-[3px] border-l-[var(--navy)]">
+            <ul className="list-disc pl-5 text-[var(--text)] space-y-1 text-[13px]">
+              <li><strong>HIGH:</strong> ≥2 checks fire AND ≥3 months of history exist.</li>
+              <li><strong>MEDIUM:</strong> 1 check fires OR only 2 months of history exist.</li>
+              <li><strong>LOW:</strong> ≤1 month of history OR main-bill/total-campus fallback only.</li>
+            </ul>
+          </div>
         </article>
 
-        <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">3. Power Factor (PF) Fines (Estimated Recoverable)</h2>
-          <p className="text-slate-600 leading-relaxed">
+        <article className="card-surface p-5 space-y-3">
+          <h2 className="portal-section-title pb-2.5 border-b border-[var(--row-line)]">
+            3. Power Factor (PF) Fines (Estimated Recoverable)
+          </h2>
+          <p className="text-[var(--muted)] leading-relaxed">
             Indian state electricity boards (TANGEDCO, BESCOM, MSEDCL) levy monthly penalties when Power Factor drops below 0.90 or Peak Demand exceeds Sanctioned Load. Bill splits are labeled as estimates unless exact EB line items are entered manually.
           </p>
         </article>
 
-        <article className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
-          <h2 className="text-sm font-bold text-slate-900">4. Month-Array M&amp;V (Before vs. After)</h2>
-          <p className="text-slate-600 leading-relaxed">
+        <article className="card-surface p-5 space-y-3">
+          <h2 className="portal-section-title pb-2.5 border-b border-[var(--row-line)]">
+            4. Month-Array M&amp;V (Before vs. After)
+          </h2>
+          <p className="text-[var(--muted)] leading-relaxed">
             Conservation savings are computed from actual logged before-months and after-months, reporting both <strong>Raw change</strong> and <strong>Occupancy-normalized change</strong> (separating real conservation from headcount or holiday drops). Manually typed values are labeled <strong>MANUAL RECORD</strong>.
           </p>
         </article>
       </div>
 
       {/* FIX 1.4: 100-Month Zero-Fault Noise Test */}
-      <section className="card-surface rounded-xl p-5 space-y-4 border-emerald-200/80">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="card-surface p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[var(--row-line)]">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <FlaskConical className="w-4 h-4 text-emerald-700" />
-              <h2 className="text-base font-bold text-slate-900">False-Positive Sanity Test (Zero-Fault Noise Simulation)</h2>
+              <FlaskConical className="w-4 h-4 text-[var(--elec)]" />
+              <h2 className="portal-section-title">False-Positive Sanity Test (Zero-Fault Noise Simulation)</h2>
             </div>
-            <p className="text-xs text-slate-600">
+            <p className="text-[14px] text-[var(--muted)]">
               Verify that normal month-to-month operating jitter (±4%) does not trigger false anomaly alerts against the 15% one-sided threshold.
             </p>
           </div>
           <button
             type="button"
             onClick={runNoiseTest}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0b1220] hover:bg-slate-800 text-white text-xs font-semibold transition"
+            className="portal-btn-primary inline-flex items-center gap-2"
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="w-4 h-4" />
             Run 100-Month Zero-Fault Noise Test
           </button>
         </div>
 
         {noiseResult && (
-          <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 text-xs">
+          <div className="p-4 rounded-[2px] bg-[#edf6f2] border border-[#b7d9ca] space-y-2 text-[14px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-sm font-bold text-emerald-950 tabular-nums">
+              <div className="text-[15px] font-bold text-[var(--elec)] tabular-nums">
                 False-Positive Rate: {noiseResult.falsePositives} / {noiseResult.totalMonths} ({noiseResult.fprPct}%)
               </div>
-              <span className="text-[11px] text-emerald-800">
+              <span className="text-[13px] text-[var(--elec)] font-medium">
                 Peak simulated jitter: +{noiseResult.maxDeviationPct}% · Ran at {noiseResult.ranAt} UTC
               </span>
             </div>
-            <p className="text-emerald-900 leading-relaxed">
+            <p className="text-[var(--text)] leading-relaxed">
               <strong>Plain-English interpretation:</strong> Across 100 fault-free months with normal ±4% usage fluctuation, the detector raised{' '}
               <strong>{noiseResult.falsePositives} false alarms</strong>. Because normal jitter stays well inside the 15% buffer, staff are not spammed by routine noise.
             </p>
-            <p className="text-[11px] text-slate-600 font-mono">
+            <p className="text-[13px] text-[var(--muted)] font-mono">
               Method: 100 synthetic months generated at expected × (1 + Uniform(-0.04, +0.04)), evaluated against a 15% one-sided spike threshold.
             </p>
           </div>
@@ -156,52 +166,52 @@ export default function MethodologyPage() {
       </section>
 
       {/* FIX 2.5: Benchmark Sources */}
-      <section className="card-surface rounded-xl p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-sky-700" />
-          <h2 className="text-base font-bold text-slate-900">Benchmark Sources (Indian Standards)</h2>
+      <section className="card-surface p-5 space-y-4">
+        <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--row-line)]">
+          <BookOpen className="w-4 h-4 text-[var(--water)]" />
+          <h2 className="portal-section-title">Benchmark Sources (Indian Standards)</h2>
         </div>
-        <p className="text-xs text-slate-600">
+        <p className="text-[14px] text-[var(--muted)]">
           Every room&apos;s default water, waste, and Energy Use Intensity (EUI) benchmark is anchored to published Indian engineering standards:
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="font-bold text-slate-900">IS 1172:1993 (Reaffirmed 2012) — BIS</div>
-            <p className="text-slate-600 mt-0.5">Code of Basic Requirements for Water Supply, Drainage and Sanitation: 135 LPCD for hostels/residences, 45 LPCD for day schools/colleges.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[14px]">
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)]">
+            <div className="font-bold text-[var(--navy)]">IS 1172:1993 (Reaffirmed 2012) — BIS</div>
+            <p className="text-[var(--muted)] mt-1">Code of Basic Requirements for Water Supply, Drainage and Sanitation: 135 LPCD for hostels/residences, 45 LPCD for day schools/colleges.</p>
           </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="font-bold text-slate-900">CPHEEO Manual on Water Supply &amp; Treatment</div>
-            <p className="text-slate-600 mt-0.5">Institutional water demand norms for canteens/messes (70 LPCD), administrative offices (45 LPCD), and reading halls/libraries (35 LPCD).</p>
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)]">
+            <div className="font-bold text-[var(--navy)]">CPHEEO Manual on Water Supply &amp; Treatment</div>
+            <p className="text-[var(--muted)] mt-1">Institutional water demand norms for canteens/messes (70 LPCD), administrative offices (45 LPCD), and reading halls/libraries (35 LPCD).</p>
           </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="font-bold text-slate-900">CPCB Municipal Solid Waste (MSW) Rules, 2016</div>
-            <p className="text-slate-600 mt-0.5">Per-capita institutional waste generation baselines: 0.35 kg/person/day in hostels, 0.20 kg/p/d in canteens, and 0.10–0.12 kg/p/d in academic blocks.</p>
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)]">
+            <div className="font-bold text-[var(--navy)]">CPCB Municipal Solid Waste (MSW) Rules, 2016</div>
+            <p className="text-[var(--muted)] mt-1">Per-capita institutional waste generation baselines: 0.35 kg/person/day in hostels, 0.20 kg/p/d in canteens, and 0.10–0.12 kg/p/d in academic blocks.</p>
           </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="font-bold text-slate-900">BEE Academic Building Energy Benchmarks (EUI)</div>
-            <p className="text-slate-600 mt-0.5">Bureau of Energy Efficiency reference monthly intensity bands: 15–25 kWh/m²/month across classrooms, labs, libraries, offices, and hostels.</p>
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)]">
+            <div className="font-bold text-[var(--navy)]">BEE Academic Building Energy Benchmarks (EUI)</div>
+            <p className="text-[var(--muted)] mt-1">Bureau of Energy Efficiency reference monthly intensity bands: 15–25 kWh/m²/month across classrooms, labs, libraries, offices, and hostels.</p>
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 rounded-lg">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+        <div className="overflow-x-auto border border-[var(--border)] rounded-[2px]">
+          <table className="portal-table">
+            <thead>
               <tr>
-                <th className="p-2">Room Type</th>
-                <th className="p-2"><TermTip label="Water (LPCD)" tip="Litres Per Person Per Day — official Indian water demand norm." /></th>
-                <th className="p-2">Waste (kg/p/day)</th>
-                <th className="p-2"><TermTip label="EUI (kWh/m²/mo)" tip="Energy Use Intensity — electricity used per square metre per month." /></th>
-                <th className="p-2">Citation Reference</th>
+                <th>Room Type</th>
+                <th className="text-right"><TermTip label="Water (LPCD)" tip="Litres Per Person Per Day — official Indian water demand norm." /></th>
+                <th className="text-right">Waste (kg/p/day)</th>
+                <th className="text-right"><TermTip label="EUI (kWh/m²/mo)" tip="Energy Use Intensity — electricity used per square metre per month." /></th>
+                <th>Citation Reference</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
+            <tbody className="tabular-nums">
               {Object.entries(BENCHMARKS_BY_ROOM_TYPE).map(([type, bm]) => (
                 <tr key={type}>
-                  <td className="p-2 font-semibold text-slate-900">{type}</td>
-                  <td className="p-2">{bm.waterLpcd}</td>
-                  <td className="p-2">{bm.wasteKgPerPersonDay}</td>
-                  <td className="p-2">{bm.euiKwhSqm}</td>
-                  <td className="p-2 text-slate-600">{bm.ref}</td>
+                  <td className="font-semibold text-[var(--navy)]">{type}</td>
+                  <td className="text-right">{bm.waterLpcd}</td>
+                  <td className="text-right">{bm.wasteKgPerPersonDay}</td>
+                  <td className="text-right">{bm.euiKwhSqm}</td>
+                  <td className="text-[var(--muted)]">{bm.ref}</td>
                 </tr>
               ))}
             </tbody>
@@ -210,40 +220,40 @@ export default function MethodologyPage() {
       </section>
 
       {/* FIX 1.5: Compliance & Disclosures */}
-      <section className="card-surface rounded-xl p-5 space-y-4 border-amber-200/80">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-700" />
-          <h2 className="text-base font-bold text-slate-900">Compliance &amp; Disclosures</h2>
+      <section className="card-surface p-5 space-y-4">
+        <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--row-line)]">
+          <ShieldAlert className="w-4 h-4 text-[var(--waste)]" />
+          <h2 className="portal-section-title">Compliance &amp; Disclosures</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
-            <div className="font-bold uppercase tracking-wider text-[11px] text-slate-800">DATA PROVENANCE</div>
-            <p className="text-slate-600 leading-relaxed">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[14px]">
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)] space-y-2">
+            <div className="font-bold uppercase tracking-wider text-[12px] text-[var(--navy)]">DATA PROVENANCE</div>
+            <p className="text-[var(--muted)] leading-relaxed">
               <strong>Demo Mode</strong> uses 100% synthetic sample campus data (flagged with <code>[DEMO DATA]</code> badges and <code>is_synthetic=true</code> in CSV exports) created purely to demonstrate audit workflows.{' '}
               <strong>Real Campus Mode</strong> starts completely empty at 0 and stores only user-entered bills, rooms, and Excel logs locally in SQLite.
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
-            <div className="font-bold uppercase tracking-wider text-[11px] text-slate-800">AI ASSISTANCE DISCLOSURE</div>
-            <p className="text-slate-600 leading-relaxed">
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)] space-y-2">
+            <div className="font-bold uppercase tracking-wider text-[12px] text-[var(--navy)]">AI ASSISTANCE DISCLOSURE</div>
+            <p className="text-[var(--muted)] leading-relaxed">
               AI coding assistants (including Gemini/Antigravity) were used during development to scaffold boilerplate Next.js pages, UI components, and CSV export helpers. All audit formulas, baseline-freezing logic, 3-way anomaly detection thresholds, M&amp;V calculations, and compliance disclosures were reviewed, tested, and verified by the team.
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
-            <div className="font-bold uppercase tracking-wider text-[11px] text-slate-800">REUSED COMPONENTS</div>
-            <p className="text-slate-600 leading-relaxed">
+          <div className="p-4 rounded-[2px] bg-[var(--page)] border border-[var(--border)] space-y-2">
+            <div className="font-bold uppercase tracking-wider text-[12px] text-[var(--navy)]">REUSED COMPONENTS</div>
+            <p className="text-[var(--muted)] leading-relaxed">
               Built with open-source libraries: Next.js 14 (App Router), React, TypeScript, Tailwind CSS, Recharts, Lucide React icons, better-sqlite3, and SheetJS (xlsx). All domain math, 3-way anomaly detection, baseline freezing, and M&amp;V logic are custom-written for CampusAudit OS.
             </p>
           </div>
 
-          <div className="p-4 rounded-lg bg-amber-50/70 border border-amber-200 space-y-1.5">
-            <div className="font-bold uppercase tracking-wider text-[11px] text-amber-950">
+          <div className="p-4 rounded-[2px] bg-[#fdf7eb] border border-[#e2c78a] space-y-2">
+            <div className="font-bold uppercase tracking-wider text-[12px] text-[#5c3c06]">
               LIMITATIONS — READ THIS BEFORE QUOTING ANY NUMBER
             </div>
-            <ul className="list-disc pl-4 text-amber-950 space-y-1 leading-relaxed">
+            <ul className="list-disc pl-5 text-[#5c3c06] space-y-1.5 leading-relaxed">
               <li>Without room/block sub-meters, a single main bill cannot prove which individual room caused a spike — findings are honestly marked <strong>LOW</strong> confidence as ranked inspection targets.</li>
               <li>Rupee savings are estimated using a flat per-unit tariff and are <strong>not</strong> a guaranteed utility bill reduction (slab tariffs, fuel surcharges, and seasonal weather vary).</li>
               <li>Short before/after windows (&lt;2 months) are flagged as preliminary estimates until additional billing cycles are logged.</li>
