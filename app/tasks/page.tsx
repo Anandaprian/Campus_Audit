@@ -44,7 +44,7 @@ export default function TasksPage() {
   }, [workspace]);
 
   if (loading || !workspace) {
-    return <div className="p-6 text-sm text-slate-500">Loading repairs &amp; before/after log...</div>;
+    return <div className="p-6 text-[14px] text-[#47596b]">Loading repairs &amp; before/after log...</div>;
   }
 
   const rooms = getAllRooms(workspace);
@@ -134,30 +134,33 @@ export default function TasksPage() {
   return (
     <div className="space-y-6">
       <div>
-        <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-1">
-          Home Overview / <span className="text-slate-800 font-semibold">Repairs &amp; Before/After</span>
+        <nav aria-label="Breadcrumb" className="text-[13px] text-[#47596b] mb-1">
+          Home Overview / <span className="text-[#17324d] font-semibold">Repairs &amp; Before/After</span>
         </nav>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="portal-page-title">
           Repairs &amp; <TermTip label="Before-and-After Proof (M&V)" tip="M&V (Measurement & Verification) compares logged months before a repair against logged months after the repair to prove real savings." />
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-[14px] text-[#47596b] mt-1">
           Track repairs from assignment to proven savings.
         </p>
       </div>
 
       <GuideBanner text='Tasks verified from logged month arrays require a real signer name and show VERIFIED (self-reported) with Raw vs. Normalized M&V math. Manually typed readings are labeled MANUAL RECORD.' />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 space-y-4">
-          <form onSubmit={addTask} className="card-surface rounded-xl p-4 space-y-3 text-xs">
-            <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-slate-700"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">1</span>Assign a New Repair Task</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 space-y-6">
+          <form onSubmit={addTask} className="card-surface p-5 space-y-4">
+            <div className="flex items-center gap-2.5 portal-section-title">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">1</span>
+              Assign a New Repair Task
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 placeholder="What needs fixing? (e.g. Install AC auto-off timer)"
-                className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="sm:col-span-2 portal-input w-full"
               />
               <input
                 value={roomName}
@@ -165,7 +168,7 @@ export default function TasksPage() {
                 list="roomList"
                 required
                 placeholder="Room / Building name"
-                className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="portal-input w-full"
               />
               <datalist id="roomList">
                 {rooms.map((x) => (
@@ -179,7 +182,7 @@ export default function TasksPage() {
                   setResource(val);
                   setUnit(val === 'WATER' ? 'kL/mo' : val === 'WASTE' ? 'kg/mo' : 'kWh/mo');
                 }}
-                className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="portal-input w-full"
               >
                 <option value="ELECTRICITY">Electricity</option>
                 <option value="WATER">Water</option>
@@ -189,9 +192,9 @@ export default function TasksPage() {
                 value={owner}
                 onChange={(e) => setOwner(e.target.value)}
                 placeholder="Assigned to (e.g. Electrician / Plumber)"
-                className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="portal-input w-full"
               />
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 <input
                   type="number"
                   min={0}
@@ -199,9 +202,9 @@ export default function TasksPage() {
                   value={beforeValue}
                   onChange={(e) => setBeforeValue(Number(e.target.value))}
                   placeholder="Optional manual before"
-                  className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                  className="flex-1 portal-input min-w-0 tabular-nums"
                 />
-                <span className="px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 font-semibold">
+                <span className="inline-flex items-center px-3 rounded-[2px] bg-[#eef2f5] border border-[#d5dce3] text-[#17324d] text-[13px] font-semibold">
                   {unit}
                 </span>
               </div>
@@ -211,28 +214,28 @@ export default function TasksPage() {
                 value={savings}
                 onChange={(e) => setSavings(Number(e.target.value))}
                 placeholder="Est. savings ₹/mo"
-                className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                className="portal-input w-full tabular-nums"
               />
               <input
                 value={assumptions}
                 onChange={(e) => setAssumptions(e.target.value)}
                 placeholder="Audit assumptions (e.g. 22 working days, ₹8.5/kWh, same occupancy)"
-                className="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="sm:col-span-2 portal-input w-full"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg bg-[#0b1220] hover:bg-slate-800 text-white font-semibold transition"
+              className="portal-btn-primary"
             >
               Add Conservation Task
             </button>
           </form>
 
           {workspace.tasks.length === 0 ? (
-            <div className="card-surface rounded-xl p-6 text-center space-y-2 border-dashed border-slate-300">
-              <div className="text-sm font-bold text-slate-900">No repairs tracked yet.</div>
-              <p className="text-xs text-slate-600">Any finding on Overview can be turned into a task in one click.</p>
-              <Link href="/" className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+            <div className="card-surface p-6 text-center space-y-2.5 border-dashed border-[#b8c5d1]">
+              <div className="text-[15px] font-bold text-[#17324d]">No repairs tracked yet.</div>
+              <p className="text-[14px] text-[#47596b]">Any finding on Overview can be turned into a task in one click.</p>
+              <Link href="/" className="portal-btn-primary inline-flex items-center gap-1.5">
                 Go to Overview →
               </Link>
             </div>
@@ -241,13 +244,13 @@ export default function TasksPage() {
               const mv = computeTaskMV(workspace, t);
               const badgeColor =
                 mv.verificationLabel === 'VERIFIED (self-reported)'
-                  ? 'bg-emerald-100 text-emerald-800'
+                  ? 'bg-[#eaf5f0] text-[#0c5c42] border border-[#b9dccb]'
                   : mv.verificationLabel === 'MANUAL RECORD'
-                    ? 'bg-sky-100 text-sky-900'
-                    : 'bg-amber-100 text-amber-900';
+                    ? 'bg-[#edf5fa] text-[#1c6391] border border-[#bdd7e8]'
+                    : 'bg-[#fdf6e7] text-[#8a5a0a] border border-[#e5c98a]';
 
               return (
-                <article key={t.id} className="card-surface rounded-xl p-4 space-y-3">
+                <article key={t.id} className="card-surface p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -256,96 +259,100 @@ export default function TasksPage() {
                             ? 'Computed from your logged months. Physical inspection proof is not automatically audited — attach a photo or receipt to your primary-proof file.'
                             : undefined
                         }
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}`}
+                        className={`px-2 py-0.5 rounded-[2px] text-[12px] font-semibold ${badgeColor}`}
                       >
                         {mv.verificationLabel}
                       </span>
                       {mv.verificationLabel === 'VERIFIED (self-reported)' && (
-                        <span className="text-[10px] font-semibold text-slate-600">
+                        <span className="text-[13px] font-semibold text-[#47596b]">
                           Audited by {t.signedBy || 'Not yet signed'}
                         </span>
                       )}
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-[13px] font-semibold text-[#47596b]">
                         {t.roomName} · {t.resource}
                       </span>
                       {t.isEdited && (
-                        <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-[2px] bg-[#fdf6e7] text-[#8a5a0a] border border-[#e5c98a] text-[12px] font-semibold">
                           ✏ Edited
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-bold text-emerald-700 tabular-nums">
-                      {fmtInr(mv.estimatedMonthlySavingsInr)}/mo <span className="text-[10px] font-semibold">[ESTIMATE]</span>
+                    <span className="text-[14px] font-bold text-[#0c5c42] tabular-nums">
+                      {fmtInr(mv.estimatedMonthlySavingsInr)}/mo <span className="text-[12px] font-semibold">[ESTIMATE]</span>
                     </span>
                   </div>
 
                   <div>
-                    <div className="text-sm font-bold text-slate-900">{t.title}</div>
-                    <div className="text-xs text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-2">
+                    <div className="text-[16px] font-bold text-[#17324d]">{t.title}</div>
+                    <div className="text-[13px] text-[#47596b] mt-1 flex flex-wrap items-center gap-x-2">
                       <span>Assigned: {t.owner}</span>
                       <span>· Audited by: {t.signedBy || 'Not yet signed'}</span>
-                      {t.updatedAt && <span className="text-slate-400">· Last edited: {t.updatedAt}</span>}
+                      {t.updatedAt && <span>· Last edited: {t.updatedAt}</span>}
                     </div>
                   </div>
 
                   {/* FIX 1.3: Computed Month-Array M&V Breakdown */}
                   {mv.isComputedFromLogs ? (
-                    <div className="space-y-2 p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs tabular-nums">
-                      <div className="flex flex-wrap justify-between gap-1 text-[11px] text-slate-600">
+                    <div className="space-y-3 p-4 rounded-[2px] bg-[#f8fafb] border border-[#d5dce3] text-[14px] tabular-nums">
+                      <div className="flex flex-wrap justify-between gap-2 text-[13px] text-[#47596b]">
                         <span>
-                          <strong>Before ({mv.baselineMonths.join(', ')}):</strong> {mv.avgRawBefore?.toLocaleString('en-IN')} {mv.unit}
+                          <strong className="text-[#14222f]">Before ({mv.baselineMonths.join(', ')}):</strong> {mv.avgRawBefore?.toLocaleString('en-IN')} {mv.unit}
                         </span>
                         <span>
-                          <strong>After ({mv.postMonths.join(', ')}):</strong> {mv.avgRawAfter?.toLocaleString('en-IN')} {mv.unit}
+                          <strong className="text-[#14222f]">After ({mv.postMonths.join(', ')}):</strong> {mv.avgRawAfter?.toLocaleString('en-IN')} {mv.unit}
                         </span>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/70">
-                        <div>
-                          <div className="text-[10px] font-semibold uppercase text-slate-500">Raw change</div>
-                          <div className={`font-bold ${(mv.rawPct ?? 0) <= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-                            {mv.rawPct != null ? `${mv.rawPct > 0 ? '+' : ''}${mv.rawPct}%` : '—'}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[10px] font-semibold uppercase text-slate-500">Normalized change</div>
-                          <div className={`font-bold ${(mv.normPct ?? 0) <= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-                            {mv.normPct != null ? `${mv.normPct > 0 ? '+' : ''}${mv.normPct}%` : '—'}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[10px] font-semibold uppercase text-slate-500">Occupancy / cal. effect</div>
-                          <div className="font-bold text-slate-800">
-                            {mv.occupancyEffectPct != null ? `${mv.occupancyEffectPct > 0 ? '+' : ''}${mv.occupancyEffectPct}%` : '0%'}
-                          </div>
-                        </div>
+                      <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px] bg-white">
+                        <table className="portal-table">
+                          <thead>
+                            <tr>
+                              <th>Raw change</th>
+                              <th>Normalized change</th>
+                              <th>Occupancy / cal. effect</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td className={`font-bold ${(mv.rawPct ?? 0) <= 0 ? 'text-[#0c5c42]' : 'text-[#a3342a]'}`}>
+                                {mv.rawPct != null ? `${mv.rawPct > 0 ? '+' : ''}${mv.rawPct}%` : '—'}
+                              </td>
+                              <td className={`font-bold ${(mv.normPct ?? 0) <= 0 ? 'text-[#0c5c42]' : 'text-[#a3342a]'}`}>
+                                {mv.normPct != null ? `${mv.normPct > 0 ? '+' : ''}${mv.normPct}%` : '—'}
+                              </td>
+                              <td className="font-bold text-[#14222f]">
+                                {mv.occupancyEffectPct != null ? `${mv.occupancyEffectPct > 0 ? '+' : ''}${mv.occupancyEffectPct}%` : '0%'}
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
                       </div>
-                      <div className="text-[10px] text-slate-500 pt-1">
+                      <div className="text-[12px] text-[#47596b]">
                         Estimated at flat ₹{mv.tariffUsed}/{t.resource === 'ELECTRICITY' ? 'kWh' : t.resource === 'WATER' ? 'kL eq.' : 'kg eq.'} — not a utility bill guarantee.
                       </div>
                       {mv.isShortWindow && (
-                        <div className="flex items-center gap-1.5 p-2 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        <div className="flex items-center gap-2 p-2.5 rounded-[2px] bg-[#fdf6e7] border border-[#e5c98a] text-[13px] text-[#8a5a0a] font-medium">
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
                           Short comparison window (&lt;2 months) — preliminary estimate
                         </div>
                       )}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs tabular-nums">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-[2px] bg-[#f8fafb] border border-[#d5dce3] text-[14px] tabular-nums">
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Before Fix</div>
-                        <div className="font-bold text-slate-900">
+                        <div className="text-[12px] font-semibold text-[#47596b]">Before Fix</div>
+                        <div className="font-bold text-[#14222f] mt-0.5">
                           {t.beforeValue ? `${Number(t.beforeValue).toLocaleString('en-IN')} ${mv.unit}` : '—'}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">After Fix</div>
-                        <div className="font-bold text-slate-900">
+                        <div className="text-[12px] font-semibold text-[#47596b]">After Fix</div>
+                        <div className="font-bold text-[#14222f] mt-0.5">
                           {typeof t.afterValue === 'number' ? `${Number(t.afterValue).toLocaleString('en-IN')} ${mv.unit}` : 'Pending logs'}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Status</div>
-                        <div className="font-bold text-slate-700">
+                        <div className="text-[12px] font-semibold text-[#47596b]">Status</div>
+                        <div className="font-bold text-[#17324d] mt-0.5">
                           {mv.verificationLabel === 'MANUAL RECORD' ? 'Manual (not log-computed)' : 'Select months to verify'}
                         </div>
                       </div>
@@ -353,25 +360,25 @@ export default function TasksPage() {
                   )}
 
                   {t.assumptions && (
-                    <div className="flex items-start gap-2 p-2.5 rounded-lg bg-amber-50/60 border border-amber-200/70 text-[11px] text-amber-950">
-                      <FileText className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2.5 p-3 rounded-[2px] bg-[#fdf6e7] border border-[#e5c98a] text-[13px] text-[#14222f]">
+                      <FileText className="w-4 h-4 text-[#8a5a0a] shrink-0 mt-0.5" />
                       <div>
-                        <strong>Audit Assumptions:</strong> {t.assumptions}
+                        <strong className="text-[#8a5a0a]">Audit Assumptions:</strong> {t.assumptions}
                       </div>
                     </div>
                   )}
 
                   {(t.proofNote || t.evidenceFile) && (
-                    <div className="text-[11px] text-slate-600 flex flex-wrap items-center gap-3">
+                    <div className="text-[13px] text-[#47596b] flex flex-wrap items-center gap-3">
                       {t.proofNote && (
                         <span className="inline-flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#0c5c42] shrink-0" />
                           <span>Proof note: {t.proofNote}</span>
                         </span>
                       )}
                       {t.evidenceFile && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-800 font-medium">
-                          <Paperclip className="w-3 h-3 text-slate-500" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] bg-[#eef2f5] border border-[#d5dce3] text-[#14222f] font-medium">
+                          <Paperclip className="w-3.5 h-3.5 text-[#47596b]" />
                           {t.evidenceFile}
                         </span>
                       )}
@@ -382,27 +389,27 @@ export default function TasksPage() {
                     <button
                       type="button"
                       onClick={() => startVerify(t)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                      className="portal-btn-primary inline-flex items-center gap-1.5"
                     >
                       {mv.isComputedFromLogs ? 'Edit M&V Month Window' : 'Select M&V Months & Verify'}
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
 
                   {verifyingId === t.id && (
                     <form
                       onSubmit={(e) => submitVerify(e, t)}
-                      className="p-3.5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-3 text-xs"
+                      className="p-4 rounded-[2px] bg-[#f8fafb] border border-[#17324d] space-y-4 text-[14px]"
                     >
-                      <div className="font-bold text-emerald-900">Configure Before / After Months (M&amp;V)</div>
+                      <div className="portal-section-title">Configure Before / After Months (M&amp;V)</div>
 
                       {availableMonths.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="p-2.5 rounded bg-white border border-slate-200 space-y-1.5">
-                            <div className="text-[11px] font-bold text-slate-700">Baseline (Before) Months</div>
-                            <div className="flex flex-wrap gap-1.5">
+                          <div className="p-3 rounded-[2px] bg-white border border-[#d5dce3] space-y-2">
+                            <div className="text-[13px] font-bold text-[#17324d]">Baseline (Before) Months</div>
+                            <div className="flex flex-wrap gap-2">
                               {availableMonths.map((m) => (
-                                <label key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-[11px] cursor-pointer">
+                                <label key={m} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#eef2f5] border border-[#d5dce3] text-[13px] cursor-pointer">
                                   <input
                                     type="checkbox"
                                     checked={selectedBaselineMonths.includes(m)}
@@ -413,11 +420,11 @@ export default function TasksPage() {
                               ))}
                             </div>
                           </div>
-                          <div className="p-2.5 rounded bg-white border border-slate-200 space-y-1.5">
-                            <div className="text-[11px] font-bold text-slate-700">Post-Fix (After) Months</div>
-                            <div className="flex flex-wrap gap-1.5">
+                          <div className="p-3 rounded-[2px] bg-white border border-[#d5dce3] space-y-2">
+                            <div className="text-[13px] font-bold text-[#17324d]">Post-Fix (After) Months</div>
+                            <div className="flex flex-wrap gap-2">
                               {availableMonths.map((m) => (
-                                <label key={m} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-[11px] cursor-pointer">
+                                <label key={m} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#eef2f5] border border-[#d5dce3] text-[13px] cursor-pointer">
                                   <input
                                     type="checkbox"
                                     checked={selectedPostMonths.includes(m)}
@@ -430,14 +437,14 @@ export default function TasksPage() {
                           </div>
                         </div>
                       ) : (
-                        <div className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 p-2 rounded">
+                        <div className="text-[13px] text-[#8a5a0a] bg-[#fdf6e7] border border-[#e5c98a] p-3 rounded-[2px]">
                           No monthly logs uploaded yet — you can save a manual reading below (labeled MANUAL RECORD).
                         </div>
                       )}
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
                             Optional Manual After Reading ({mv.unit})
                           </label>
                           <input
@@ -446,11 +453,11 @@ export default function TasksPage() {
                             value={afterInput}
                             onChange={(e) => setAfterInput(e.target.value)}
                             placeholder="Only if no month logs"
-                            className="w-full border border-slate-300 rounded-md px-2 py-1 bg-white tabular-nums"
+                            className="w-full portal-input tabular-nums"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
                             Audited / Verified By (Real Name Required)
                           </label>
                           <input
@@ -459,11 +466,11 @@ export default function TasksPage() {
                             placeholder="e.g. Dr. R. Subramanian"
                             value={signerInput}
                             onChange={(e) => setSignerInput(e.target.value)}
-                            className="w-full border border-slate-300 rounded-md px-2 py-1 bg-white"
+                            className="w-full portal-input"
                           />
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
                             Physical Inspection / Proof Note
                           </label>
                           <input
@@ -471,12 +478,12 @@ export default function TasksPage() {
                             value={proofInput}
                             onChange={(e) => setProofInput(e.target.value)}
                             placeholder="What physical inspection or receipt confirmed this?"
-                            className="w-full border border-slate-300 rounded-md px-2 py-1 bg-white"
+                            className="w-full portal-input"
                           />
                         </div>
-                        <div className="sm:col-span-2 flex flex-wrap items-end gap-2">
-                          <div className="flex-1 min-w-[180px]">
-                            <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                        <div className="sm:col-span-2 flex flex-wrap items-end gap-2.5">
+                          <div className="flex-1 min-w-[200px]">
+                            <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
                               Primary Proof Attachment (Photo / Receipt / Weighment Slip)
                             </label>
                             <input
@@ -484,11 +491,11 @@ export default function TasksPage() {
                               value={proofFileInput}
                               onChange={(e) => setProofFileInput(e.target.value)}
                               placeholder="Filename or receipt reference (optional)"
-                              className="w-full border border-slate-300 rounded-md px-2 py-1 bg-white"
+                              className="w-full portal-input"
                             />
                           </div>
-                          <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-semibold text-slate-800">
-                            <Paperclip className="w-3 h-3" />
+                          <label className="portal-btn-secondary cursor-pointer inline-flex items-center gap-1.5">
+                            <Paperclip className="w-4 h-4" />
                             Attach File
                             <input
                               type="file"
@@ -502,14 +509,14 @@ export default function TasksPage() {
                           </label>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <button type="submit" className="px-3 py-1.5 rounded-md bg-emerald-600 text-white font-semibold">
+                      <div className="flex flex-wrap gap-2.5">
+                        <button type="submit" className="portal-btn-primary">
                           Save M&amp;V Proof
                         </button>
                         <button
                           type="button"
                           onClick={() => setVerifyingId(null)}
-                          className="px-3 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 font-semibold"
+                          className="portal-btn-secondary"
                         >
                           Cancel
                         </button>
@@ -522,14 +529,17 @@ export default function TasksPage() {
           )}
         </div>
 
-        <div className="lg:col-span-5 space-y-4">
-          <div className="card-surface rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-white text-[10px]">2</span>Preventive Maintenance Checklist</div>
-            <div className="space-y-2">
+        <div className="lg:col-span-5 space-y-6">
+          <div className="card-surface p-5 space-y-3.5">
+            <div className="flex items-center gap-2.5 portal-section-title">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">2</span>
+              Preventive Maintenance Checklist
+            </div>
+            <div className="space-y-2.5">
               {workspace.maintenance.map((m) => (
                 <label
                   key={m.id}
-                  className="flex items-start gap-2.5 p-2.5 rounded-lg border border-slate-200 bg-white text-xs cursor-pointer hover:bg-slate-50"
+                  className="flex items-start gap-3 p-3 rounded-[2px] border border-[#d5dce3] bg-white text-[14px] cursor-pointer hover:bg-[#f3f5f7]"
                 >
                   <input
                     type="checkbox"
@@ -541,11 +551,11 @@ export default function TasksPage() {
                         return prev;
                       })
                     }
-                    className="mt-0.5"
+                    className="mt-1"
                   />
-                  <div className={m.done ? 'line-through text-slate-400' : 'text-slate-800'}>
+                  <div className={m.done ? 'line-through text-[#47596b]' : 'text-[#14222f]'}>
                     <div className="font-semibold">{m.title}</div>
-                    <div className="text-[11px] text-slate-500">
+                    <div className="text-[13px] text-[#47596b] mt-0.5">
                       {m.role} · {m.due}
                     </div>
                   </div>
@@ -554,13 +564,13 @@ export default function TasksPage() {
             </div>
           </div>
 
-          <div className="card-surface rounded-xl p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-sky-700 text-white text-[10px]">3</span>
-              <ClipboardList className="w-3.5 h-3.5 text-sky-700" />
+          <div className="card-surface p-5 space-y-3.5">
+            <div className="flex items-center gap-2.5 portal-section-title">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">3</span>
+              <ClipboardList className="w-4 h-4 text-[#17324d]" />
               Physical Inspection &amp; Leak Incident Log
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[13px] text-[#47596b]">
               Log real on-site inspections separately from inferred anomalies (&ldquo;plumber inspected on date X, found Y&rdquo;).
             </p>
             <form
@@ -588,19 +598,19 @@ export default function TasksPage() {
                 setInspFile('');
                 showToast('Logged physical inspection record.');
               }}
-              className="space-y-2 text-xs"
+              className="space-y-2.5"
             >
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input
                   type="date"
                   value={inspDate}
                   onChange={(e) => setInspDate(e.target.value)}
-                  className="border border-slate-300 rounded-lg px-2 py-1 bg-white"
+                  className="portal-input w-full"
                 />
                 <select
                   value={inspResource}
                   onChange={(e) => setInspResource(e.target.value as 'ELECTRICITY' | 'WATER' | 'WASTE')}
-                  className="border border-slate-300 rounded-lg px-2 py-1 bg-white"
+                  className="portal-input w-full"
                 >
                   <option value="WATER">Water / Leak</option>
                   <option value="ELECTRICITY">Electricity</option>
@@ -612,31 +622,31 @@ export default function TasksPage() {
                 onChange={(e) => setInspLocation(e.target.value)}
                 required
                 placeholder="Location (e.g. Hostel Overhead Tank)"
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="w-full portal-input"
               />
               <input
                 value={inspInspector}
                 onChange={(e) => setInspInspector(e.target.value)}
                 required
                 placeholder="Inspector name & role (e.g. M. Karthik, Plumber)"
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="w-full portal-input"
               />
               <input
                 value={inspFinding}
                 onChange={(e) => setInspFinding(e.target.value)}
                 required
                 placeholder="Physical finding (e.g. Cracked float valve overflowing)"
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="w-full portal-input"
               />
               <input
                 value={inspAction}
                 onChange={(e) => setInspAction(e.target.value)}
                 placeholder="Action taken (optional)"
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                className="w-full portal-input"
               />
-              <div className="flex items-center gap-2">
-                <label className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
-                  <Paperclip className="w-3 h-3" />
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <label className="portal-btn-secondary cursor-pointer inline-flex items-center gap-1.5">
+                  <Paperclip className="w-4 h-4" />
                   {inspFile ? inspFile : 'Attach Photo / Slip'}
                   <input
                     type="file"
@@ -648,27 +658,27 @@ export default function TasksPage() {
                     className="hidden"
                   />
                 </label>
-                <button type="submit" className="ml-auto px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold">
+                <button type="submit" className="ml-auto portal-btn-primary">
                   Log Inspection
                 </button>
               </div>
             </form>
-            <div className="space-y-2">
+            <div className="space-y-2.5 pt-1">
               {(workspace.inspectionLogs || []).length === 0 ? (
-                <div className="text-[11px] text-slate-500 italic">No physical inspections logged yet.</div>
+                <div className="text-[13px] text-[#47596b] italic">No physical inspections logged yet.</div>
               ) : (
                 (workspace.inspectionLogs || []).map((ins) => (
-                  <div key={ins.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-semibold text-slate-900">{ins.location}</span>
-                      <span className="text-[10px] text-slate-500">{ins.date} · {ins.resource}</span>
+                  <div key={ins.id} className="p-3 rounded-[2px] bg-[#f8fafb] border border-[#d5dce3] text-[13px] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#17324d]">{ins.location}</span>
+                      <span className="text-[12px] text-[#47596b] tabular-nums">{ins.date} · {ins.resource}</span>
                     </div>
-                    <div className="text-slate-700">
+                    <div className="text-[#14222f]">
                       <strong>{ins.inspector}:</strong> {ins.finding}
                     </div>
-                    <div className="text-[11px] text-slate-500">Action: {ins.actionTaken}</div>
+                    <div className="text-[#47596b]">Action: {ins.actionTaken}</div>
                     {ins.evidenceFile && (
-                      <div className="text-[10px] text-slate-700 font-medium">📎 {ins.evidenceFile}</div>
+                      <div className="text-[12px] text-[#17324d] font-medium">📎 {ins.evidenceFile}</div>
                     )}
                   </div>
                 ))
@@ -676,8 +686,8 @@ export default function TasksPage() {
             </div>
           </div>
 
-          <div className="card-surface rounded-xl p-4 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Ground-Staff WhatsApp Log</div>
+          <div className="card-surface p-5 space-y-3.5">
+            <div className="portal-section-title">Ground-Staff WhatsApp Log</div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -699,19 +709,19 @@ export default function TasksPage() {
                 value={waMsg}
                 onChange={(e) => setWaMsg(e.target.value)}
                 placeholder="Log staff message / photo note..."
-                className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
+                className="flex-1 portal-input min-w-0"
               />
-              <button type="submit" className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+              <button type="submit" className="portal-btn-primary">
                 Log
               </button>
             </form>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {workspace.waLogs.map((w) => (
-                <div key={w.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                  <div className="font-semibold text-slate-800">
-                    {w.sender} <span className="text-[10px] text-slate-400 font-normal">{w.time}</span>
+                <div key={w.id} className="p-3 rounded-[2px] bg-[#f8fafb] border border-[#d5dce3] text-[13px]">
+                  <div className="font-semibold text-[#17324d]">
+                    {w.sender} <span className="text-[12px] text-[#47596b] font-normal tabular-nums">{w.time}</span>
                   </div>
-                  <div className="text-slate-600 mt-0.5">{w.message}</div>
+                  <div className="text-[#14222f] mt-1">{w.message}</div>
                 </div>
               ))}
             </div>
