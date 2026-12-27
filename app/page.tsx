@@ -85,10 +85,16 @@ export default function HomeOverviewPage() {
 
   // Calendar event quick-add state
   const [calMonth, setCalMonth] = useState('2026-12');
-  const [calType, setCalType] = useState<'HOLIDAY' | 'EXAM' | 'EVENT'>('HOLIDAY');
+  const [calType, setCalType] = useState<'HOLIDAY' | 'EVENT'>('HOLIDAY');
   const [calTitle, setCalTitle] = useState('');
   const [calDays, setCalDays] = useState(3);
   const [calScope, setCalScope] = useState('ALL_CAMPUS');
+
+  const daysInSelectedMonth = useMemo(() => {
+    const parts = calMonth.split('-').map(Number);
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return 31;
+    return new Date(parts[0], parts[1], 0).getDate();
+  }, [calMonth]);
 
   const isDemo = mode === 'DEMO';
   const summary = useMemo(() => (workspace ? getCampusSummary(workspace) : null), [workspace]);
@@ -1098,23 +1104,30 @@ export default function HomeOverviewPage() {
                   <h2 className="portal-section-title">Campus Calendar Adjustments</h2>
                 </div>
                 <p className="text-[13px] text-[#47596b]">
-                  Holidays lower expected usage; exams and events raise it — scoped to All Campus, a Building, a specific Floor, or a Room.
+                  Holidays lower expected usage; events raise it — scoped to All Campus, a Building, a specific Floor, or a Room.
                 </p>
                 <form onSubmit={handleAddCalendarEvent} className="space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <input
                       type="month"
                       value={calMonth}
-                      onChange={(e) => setCalMonth(e.target.value)}
+                      onChange={(e) => {
+                        const nextMonth = e.target.value;
+                        setCalMonth(nextMonth);
+                        const parts = nextMonth.split('-').map(Number);
+                        if (parts.length === 2 && parts[0] && parts[1]) {
+                          const maxDays = new Date(parts[0], parts[1], 0).getDate();
+                          setCalDays((prev) => Math.min(prev, maxDays));
+                        }
+                      }}
                       className="portal-input w-full"
                     />
                     <select
                       value={calType}
-                      onChange={(e) => setCalType(e.target.value as 'HOLIDAY' | 'EXAM' | 'EVENT')}
+                      onChange={(e) => setCalType(e.target.value as 'HOLIDAY' | 'EVENT')}
                       className="portal-input w-full"
                     >
                       <option value="HOLIDAY">Holiday (Lowers)</option>
-                      <option value="EXAM">Exams (Raises)</option>
                       <option value="EVENT">Event (Raises)</option>
                     </select>
                   </div>
@@ -1123,19 +1136,28 @@ export default function HomeOverviewPage() {
                     required
                     value={calTitle}
                     onChange={(e) => setCalTitle(e.target.value)}
-                    placeholder="e.g. Diwali Break or Floor 1 Lab Exam"
+                    placeholder="e.g. Diwali Break or Annual Fest"
                     className="w-full portal-input"
                   />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={calDays}
-                      onChange={(e) => setCalDays(Number(e.target.value))}
-                      placeholder="Days"
-                      className="portal-input w-full tabular-nums"
-                    />
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min={1}
+                        max={daysInSelectedMonth}
+                        value={calDays}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setCalDays(Math.max(1, Math.min(daysInSelectedMonth, Number.isFinite(v) ? v : 1)));
+                        }}
+                        placeholder={`1–${daysInSelectedMonth}`}
+                        aria-label={`Adjustment duration in days (max ${daysInSelectedMonth} for selected month)`}
+                        className="portal-input w-full tabular-nums pr-14"
+                      />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[#47596b]">
+                        days
+                      </span>
+                    </div>
                     <select
                       value={calScope}
                       onChange={(e) => setCalScope(e.target.value)}
