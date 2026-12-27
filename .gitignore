@@ -1,9 +1,9 @@
 node_modules/
 .next/
 out/
-data/
-*.db
-*.db-wal
-*.db-shm
-.env*.local
+data/campus_audit.db
+data/campus_audit.db-wal
+data/campus_audit.db-shm
+.env.local
 .DS_Store
+*.log

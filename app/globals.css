@@ -3,14 +3,32 @@
 @tailwind utilities;
 
 :root {
-  --canvas-bg: #f6f7f5;
-  --ink: #0f172a;
+  --navy: #17324d;
+  --navy-dark: #0d2236;
+  --navy-divider: #35506b;
+  --gold: #c98a1b;
+  --page: #f3f5f7;
+  --surface: #ffffff;
+  --table-header: #eef2f5;
+  --text: #14222f;
+  --muted: #47596b;
+  --border: #d5dce3;
+  --row-line: #e3e8ed;
+  --input-border: #b8c5d1;
+  --btn-secondary-border: #9fb0c0;
+  --elec: #0c5c42;
+  --water: #1c6391;
+  --waste: #8a5a0a;
+  --danger: #a3342a;
 }
 
+html,
 body {
-  background-color: var(--canvas-bg);
-  color: var(--ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--page);
+  color: var(--text);
+  font-family: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .tabular-nums {
@@ -18,16 +36,115 @@ body {
 }
 
 .card-surface {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.portal-page-title {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.015em;
+}
+
+.portal-section-title {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.portal-kpi-value {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal-input {
+  min-height: 40px;
+  border: 1px solid var(--input-border);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  padding: 0.5rem 0.75rem;
+}
+
+.portal-input:focus {
+  outline: 2px solid var(--navy);
+  outline-offset: 1px;
+  border-color: var(--navy);
+}
+
+.portal-btn-primary {
+  background: var(--navy);
+  color: #ffffff;
+  border: 1px solid var(--navy);
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+}
+
+.portal-btn-primary:hover {
+  background: var(--navy-dark);
+  border-color: var(--navy-dark);
+}
+
+.portal-btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--btn-secondary-border);
+  border-radius: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+}
+
+.portal-btn-secondary:hover {
+  background: var(--table-header);
+}
+
+.portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.portal-table thead th {
+  background: var(--table-header);
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 2px solid var(--navy);
+  padding: 0.7rem 0.85rem;
+  white-space: nowrap;
+}
+
+.portal-table tbody td {
+  border-bottom: 1px solid var(--row-line);
+  padding: 0.7rem 0.85rem;
+  vertical-align: top;
 }
 
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: #ffffff !important;
+    color: #14222f !important;
+  }
+  .card-surface {
+    border-color: #d5dce3 !important;
+    box-shadow: none !important;
   }
 }
