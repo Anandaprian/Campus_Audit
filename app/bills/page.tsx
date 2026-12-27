@@ -611,26 +611,26 @@ export default function BillsAndExcelPage() {
                       placeholder="For L/run-hour check"
                       value={draft.dgHours}
                       onChange={(e) => setDraft({ ...draft, dgHours: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Rainwater / STP Recycled (kL)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Rainwater / STP Recycled (kL)</label>
                     <input
                       type="number"
                       step="any"
                       placeholder="Optional harvested/STP"
                       value={draft.rainwaterStpKl}
                       onChange={(e) => setDraft({ ...draft, rainwaterStpKl: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
+                      className="w-full portal-input tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Waste Disposal Route</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Waste Disposal Route</label>
                     <select
                       value={draft.wasteDisposalRoute}
                       onChange={(e) => setDraft({ ...draft, wasteDisposalRoute: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white"
+                      className="w-full portal-input"
                     >
                       <option value="">Not specified</option>
                       <option value="Composted">Composted</option>
@@ -642,8 +642,8 @@ export default function BillsAndExcelPage() {
                   </div>
                 </div>
                 <div className="pt-2 flex flex-wrap items-end gap-3">
-                  <div className="flex-1 min-w-[220px]">
-                    <label className="block font-semibold text-slate-600 mb-1">
+                  <div className="flex-1 min-w-[240px]">
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
                       Primary Proof Reference (Bill Scan, Tanker Receipt, or Weighment Slip)
                     </label>
                     <input
@@ -651,11 +651,11 @@ export default function BillsAndExcelPage() {
                       placeholder="e.g. TANGEDCO_Dec.pdf, Tanker_Receipt_04.jpg, Weighslip_12.pdf"
                       value={draft.evidenceRef}
                       onChange={(e) => setDraft({ ...draft, evidenceRef: e.target.value })}
-                      className="w-full border rounded-lg px-2.5 py-1.5 bg-white"
+                      className="w-full portal-input"
                     />
                   </div>
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 font-semibold">
-                    <Upload className="w-3.5 h-3.5" />
+                  <label className="portal-btn-secondary cursor-pointer inline-flex items-center gap-2">
+                    <Upload className="w-4 h-4" />
                     Attach Scan / Receipt
                     <input
                       type="file"
@@ -674,11 +674,11 @@ export default function BillsAndExcelPage() {
                 </div>
               </div>
 
-              <div className="flex gap-2">
-                <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <button type="submit" className="portal-btn-primary">
                   Confirm &amp; Save Bill
                 </button>
-                <button type="button" onClick={() => setDraft(null)} className="px-3 py-2 rounded-lg bg-white border border-slate-300 font-semibold">
+                <button type="button" onClick={() => setDraft(null)} className="portal-btn-secondary">
                   Cancel
                 </button>
               </div>
@@ -688,29 +688,32 @@ export default function BillsAndExcelPage() {
       )}
 
       {tab === 'EXCEL' && (
-        <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px]">2</span>Or Upload Excel (.xlsx / .xls) or CSV</h2>
-          <div className="p-4 rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 flex flex-wrap items-center justify-between gap-3">
+        <section className="card-surface p-5 space-y-5">
+          <h2 className="portal-section-title flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">2</span>
+            Or Upload Excel (.xlsx / .xls) or CSV
+          </h2>
+          <div className="p-5 rounded-[2px] border border-dashed border-[#b8c5d1] bg-[#f8fafb] flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold text-slate-900">Step 1: Choose an Excel (.xlsx / .xls) or CSV file</div>
-              <div className="text-xs text-slate-600">{excelFileName ? `Selected: ${excelFileName}` : 'Upload your real college Excel workbook directly.'}</div>
+              <div className="text-[15px] font-bold text-[#17324d]">Step 1: Choose an Excel (.xlsx / .xls) or CSV file</div>
+              <div className="text-[14px] text-[#47596b] mt-0.5">{excelFileName ? `Selected: ${excelFileName}` : 'Upload your real college Excel workbook directly.'}</div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
-                <Upload className="w-3.5 h-3.5" />
+            <div className="flex flex-wrap gap-2.5">
+              <label className="portal-btn-primary cursor-pointer inline-flex items-center gap-2">
+                <Upload className="w-4 h-4" />
                 Choose Excel / CSV File
                 <input type="file" accept=".xlsx,.xls,.csv,.txt" onChange={handleExcelUpload} className="hidden" />
               </label>
-              <button type="button" onClick={downloadSampleXlsx} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-semibold">
-                <FileSpreadsheet className="w-3.5 h-3.5" />
+              <button type="button" onClick={downloadSampleXlsx} className="portal-btn-secondary inline-flex items-center gap-2">
+                <FileSpreadsheet className="w-4 h-4" />
                 Sample Excel (.xlsx)
               </button>
             </div>
           </div>
 
           {excelSheets.length > 1 && (
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-semibold">Pick tab:</span>
+            <div className="flex items-center gap-3 text-[14px]">
+              <span className="font-semibold text-[#17324d]">Pick tab:</span>
               <select
                 value={excelSheet}
                 onChange={(e) => {
@@ -722,7 +725,7 @@ export default function BillsAndExcelPage() {
                     runExcelCheck(csv);
                   }
                 }}
-                className="border rounded px-2 py-1 bg-white font-semibold"
+                className="portal-input font-semibold"
               >
                 {excelSheets.map((s) => (
                   <option key={s} value={s}>
@@ -733,9 +736,13 @@ export default function BillsAndExcelPage() {
             </div>
           )}
 
-          {matchedCols && <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"><strong>Smart Column Match:</strong> {matchedCols}</div>}
+          {matchedCols && (
+            <div className="p-3 rounded-[2px] bg-[#eaf5f0] border border-[#b9dccb] text-[14px] text-[#0c5c42]">
+              <strong>Smart Column Match:</strong> {matchedCols}
+            </div>
+          )}
 
-          <label className="flex items-center gap-2 text-xs text-slate-700">
+          <label className="flex items-center gap-2.5 text-[14px] text-[#14222f] cursor-pointer">
             <input
               type="checkbox"
               checked={autoCreateRooms}
@@ -752,40 +759,40 @@ export default function BillsAndExcelPage() {
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             placeholder="Building,Month,EB Units,Water (kL),Wet Waste,Dry Waste"
-            className="w-full border border-slate-300 rounded-lg p-2.5 text-xs font-mono"
+            className="w-full portal-input font-mono text-[13px]"
           />
 
-          <div className="flex gap-2">
-            <button type="button" onClick={() => runExcelCheck(rawText)} className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => runExcelCheck(rawText)} className="portal-btn-primary">
               Step 2: Check Rows for Mistakes
             </button>
             {previewRows && previewRows.some((r) => !r.err) && (
-              <button type="button" onClick={saveCleanExcelRows} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+              <button type="button" onClick={saveCleanExcelRows} className="portal-btn-primary">
                 Step 3: Save {previewRows.filter((r) => !r.err).length} Clean Rows
               </button>
             )}
           </div>
 
           {previewRows && (
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b">
+            <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px]">
+              <table className="portal-table">
+                <thead>
                   <tr>
-                    <th className="p-2">Row</th>
-                    <th className="p-2">Room</th>
-                    <th className="p-2">Month</th>
-                    <th className="p-2">Power</th>
-                    <th className="p-2">Status</th>
+                    <th>Row</th>
+                    <th>Room</th>
+                    <th>Month</th>
+                    <th>Power</th>
+                    <th>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y tabular-nums">
+                <tbody className="tabular-nums">
                   {previewRows.map((r) => (
-                    <tr key={r.row} className={r.err ? 'bg-red-50' : ''}>
-                      <td className="p-2">{r.row}</td>
-                      <td className="p-2 font-semibold">{r.zone}</td>
-                      <td className="p-2">{r.month}</td>
-                      <td className="p-2">{r.kwh}</td>
-                      <td className={`p-2 font-semibold ${r.err ? 'text-red-700' : 'text-emerald-700'}`}>{r.err || 'Clean — Ready to save'}</td>
+                    <tr key={r.row} className={r.err ? 'bg-[#fdf2f2]' : ''}>
+                      <td>{r.row}</td>
+                      <td className="font-semibold text-[#14222f]">{r.zone}</td>
+                      <td>{r.month}</td>
+                      <td>{r.kwh}</td>
+                      <td className={`font-semibold ${r.err ? 'text-[#a3342a]' : 'text-[#0c5c42]'}`}>{r.err || 'Clean — Ready to save'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -796,58 +803,61 @@ export default function BillsAndExcelPage() {
       )}
 
       {tab === 'HISTORY' && (
-        <section className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-white text-[10px]">3</span>View Saved Bills</h2>
+        <section className="card-surface p-5 space-y-4">
+          <h2 className="portal-section-title flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">3</span>
+            View Saved Bills
+          </h2>
           {sortedBills.length === 0 ? (
-            <div className="p-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-2">
-              <div className="text-sm font-bold text-slate-900">No bills yet.</div>
-              <p className="text-xs text-slate-600">Enter a monthly bill or upload an Excel sheet to see anomalies.</p>
-              <button type="button" onClick={() => setTab('SCAN')} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+            <div className="p-6 rounded-[2px] border border-dashed border-[#b8c5d1] bg-[#f3f5f7] text-center space-y-2.5">
+              <div className="text-[15px] font-bold text-[#17324d]">No bills yet.</div>
+              <p className="text-[14px] text-[#47596b]">Enter a monthly bill or upload an Excel sheet to see anomalies.</p>
+              <button type="button" onClick={() => setTab('SCAN')} className="portal-btn-primary">
                 Add first bill →
               </button>
             </div>
           ) : (
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b">
+            <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px]">
+              <table className="portal-table">
+                <thead>
                   <tr>
-                    <th className="p-2.5">Month</th>
-                    <th className="p-2.5">Units</th>
-                    <th className="p-2.5">Peak (kVA)</th>
-                    <th className="p-2.5">PF</th>
-                    <th className="p-2.5">EB Fine</th>
-                    <th className="p-2.5">Amount</th>
-                    <th className="p-2.5">Solar / DG / STP / Waste Route</th>
-                    <th className="p-2.5">Primary Proof &amp; Trail</th>
+                    <th>Month</th>
+                    <th>Units</th>
+                    <th>Peak (kVA)</th>
+                    <th>PF</th>
+                    <th>EB Fine</th>
+                    <th>Amount</th>
+                    <th>Solar / DG / STP / Waste Route</th>
+                    <th>Primary Proof &amp; Trail</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y tabular-nums">
+                <tbody className="tabular-nums">
                   {sortedBills.map((b) => (
-                    <tr key={b.id} className={b.penaltyInr > 0 ? 'bg-red-50/50' : ''}>
-                      <td className="p-2.5 font-semibold">
+                    <tr key={b.id} className={b.penaltyInr > 0 ? 'bg-[#fdf2f2]' : ''}>
+                      <td className="font-semibold text-[#14222f] whitespace-nowrap">
                         {b.month}
                         {b.isEdited && (
-                          <span className="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">
+                          <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded-[2px] bg-[#fdf6e7] text-[#8a5a0a] border border-[#e5c98a] text-[12px] font-semibold">
                             ✏ Edited
                           </span>
                         )}
                       </td>
-                      <td className="p-2.5">{b.kwh.toLocaleString('en-IN')}</td>
-                      <td className="p-2.5">{b.maxDemandKva}</td>
-                      <td className={`p-2.5 font-semibold ${b.powerFactor < 0.9 ? 'text-red-700' : 'text-emerald-700'}`}>{b.powerFactor}</td>
-                      <td className="p-2.5 font-semibold text-red-700">{fmtInr(b.penaltyInr)}</td>
-                      <td className="p-2.5 font-semibold">{fmtInr(b.amountInr)}</td>
-                      <td className="p-2.5 text-[11px] text-slate-600 space-y-0.5">
-                        {b.solarKwh > 0 && <div>Solar: <strong>{b.solarKwh} kWh</strong></div>}
+                      <td>{b.kwh.toLocaleString('en-IN')}</td>
+                      <td>{b.maxDemandKva}</td>
+                      <td className={`font-semibold ${b.powerFactor < 0.9 ? 'text-[#a3342a]' : 'text-[#0c5c42]'}`}>{b.powerFactor}</td>
+                      <td className="font-semibold text-[#a3342a]">{fmtInr(b.penaltyInr)}</td>
+                      <td className="font-semibold text-[#14222f]">{fmtInr(b.amountInr)}</td>
+                      <td className="text-[13px] text-[#47596b] space-y-0.5">
+                        {b.solarKwh > 0 && <div>Solar: <strong className="text-[#14222f]">{b.solarKwh} kWh</strong></div>}
                         {b.dgHours && b.dgHours > 0 ? (
                           <div>DG: {b.dieselLiters} L / {b.dgHours} hr ({(b.dieselLiters / b.dgHours).toFixed(1)} L/hr)</div>
                         ) : null}
                         {b.rainwaterStpKl ? <div>STP/Rainwater: {b.rainwaterStpKl} kL</div> : null}
-                        {b.wasteDisposalRoute ? <div>Waste route: <strong>{b.wasteDisposalRoute}</strong></div> : null}
+                        {b.wasteDisposalRoute ? <div>Waste route: <strong className="text-[#14222f]">{b.wasteDisposalRoute}</strong></div> : null}
                       </td>
-                      <td className="p-2.5 text-[11px] text-slate-500 space-y-0.5">
+                      <td className="text-[13px] text-[#47596b] space-y-0.5">
                         {(b.evidenceRef || b.fileName) && (
-                          <div className="font-medium text-slate-700">📎 {b.evidenceRef || b.fileName}</div>
+                          <div className="font-medium text-[#17324d]">📎 {b.evidenceRef || b.fileName}</div>
                         )}
                         <div>{b.updatedAt ? `Last edited: ${b.updatedAt}` : b.createdAt ? `Saved: ${b.createdAt}` : 'Recorded'}</div>
                       </td>
