@@ -34,7 +34,7 @@ export default function ReportsPage() {
   const { mode, workspace, loading, showToast } = useWorkspace();
 
   if (loading || !workspace) {
-    return <div className="p-6 text-sm text-slate-500">Loading audit report...</div>;
+    return <div className="p-6 text-[14px] text-[#47596b]">Loading audit report...</div>;
   }
 
   const isDemo = mode === 'DEMO';
@@ -181,39 +181,39 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-1">
-            Home Overview / <span className="text-slate-800 font-semibold">Audit &amp; NAAC Reports</span>
+          <nav aria-label="Breadcrumb" className="text-[13px] text-[#47596b] mb-1">
+            Home Overview / <span className="text-[#17324d] font-semibold">Audit &amp; NAAC Reports</span>
           </nav>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Audit &amp; NAAC Criterion 7 Report</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="portal-page-title">Audit &amp; NAAC Criterion 7 Report</h1>
+          <p className="text-[14px] text-[#47596b] mt-1">
             Download a NAAC-ready audit pack or verify numbers from raw data.
           </p>
         </div>
-        <div className="no-print flex flex-wrap gap-2">
+        <div className="no-print flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0b1220] hover:bg-slate-800 text-white text-xs font-semibold"
+            className="portal-btn-primary inline-flex items-center gap-2"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-4 h-4" />
             Print / Save PDF
           </button>
           <button
             type="button"
             onClick={exportRawCsvs}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+            className="portal-btn-secondary inline-flex items-center gap-2"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <FileSpreadsheet className="w-4 h-4" />
             Download Raw Audit Data (CSV)
           </button>
           <button
             type="button"
             onClick={exportBackup}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-50"
+            className="portal-btn-secondary inline-flex items-center gap-2"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-4 h-4" />
             Export Backup (.json)
           </button>
         </div>
@@ -221,124 +221,130 @@ export default function ReportsPage() {
 
       <GuideBanner text="Every verified task displays Raw change, Normalized change (adjusted for occupancy), Occupancy/calendar effect, and Estimated monthly savings [ESTIMATE]. Download Raw Audit Data (CSV) to hand auditors 4 clean spreadsheets." />
 
-      <article className="card-surface rounded-xl p-6 space-y-6">
-        <div className="border-b border-slate-200 pb-4 flex flex-wrap justify-between gap-3">
+      <article className="card-surface p-6 space-y-6">
+        <div className="border-b border-[#d5dce3] pb-4 flex flex-wrap justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-[13px] font-bold tracking-wider text-[#0c5c42]">
                 NAAC Criterion 7 · Energy, Water &amp; Waste Audit Pack
               </span>
               {isDemo && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold tracking-wide">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] bg-[#fdf6e7] text-[#8a5a0a] border border-[#e5c98a] text-[12px] font-bold tracking-wide">
                   [DEMO DATA]
                 </span>
               )}
             </div>
-            <h2 className="text-xl font-bold text-slate-900 mt-0.5">
+            <h2 className="text-[22px] font-bold text-[#17324d] mt-1">
               {workspace.college.name || 'Unnamed College (Set Name in Home Overview)'}
             </h2>
-            <div className="text-xs text-slate-600">
+            <div className="text-[14px] text-[#47596b] mt-0.5">
               {workspace.college.city || 'Location not set'} · Tariff: ₹{workspace.college.tariffPerKwh}/kWh · Sanctioned Load:{' '}
               {workspace.college.sanctionedLoadKva} kVA
             </div>
           </div>
-          <div className="text-xs text-slate-500 text-right">
+          <div className="text-[13px] text-[#47596b] sm:text-right space-y-0.5">
             <div>
-              Mode: <strong>{isDemo ? 'Demo Practice Data (Synthetic)' : 'Real Campus Data'}</strong>
+              Mode: <strong className="text-[#14222f]">{isDemo ? 'Demo Practice Data (Synthetic)' : 'Real Campus Data'}</strong>
             </div>
-            <div>Generated: {new Date().toISOString().slice(0, 10)}</div>
+            <div className="tabular-nums">Generated: {new Date().toISOString().slice(0, 10)}</div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs tabular-nums">
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-slate-500">Audited Spaces</div>
-            <div className="text-lg font-bold text-slate-900">
+        {/* 4 summary figures in a single divided row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#d5dce3] rounded-[2px] divide-y sm:divide-y-0 sm:divide-x divide-[#d5dce3] bg-white tabular-nums">
+          <div className="p-4">
+            <div className="text-[13px] text-[#47596b] font-medium">Audited Spaces</div>
+            <div className="portal-kpi-value text-[#17324d] mt-1">
               {summary.buildingCount} Bldgs / {summary.roomCount} Rooms
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[13px] text-[#47596b] mt-1">
               {summary.totalPeople} people · {summary.totalArea} m²
             </div>
           </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-slate-500">Normalized Intensity</div>
-            <div className="text-lg font-bold text-slate-900">{kwhPerPerson} kWh/p</div>
-            <div className="text-[11px] text-slate-500">{kwhPerSqm} kWh/m² per month</div>
+          <div className="p-4">
+            <div className="text-[13px] text-[#47596b] font-medium">Normalized Intensity</div>
+            <div className="portal-kpi-value text-[#17324d] mt-1">{kwhPerPerson} kWh/p</div>
+            <div className="text-[13px] text-[#47596b] mt-1">{kwhPerSqm} kWh/m² per month</div>
           </div>
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-slate-500">Expected Monthly Units</div>
-            <div className="text-lg font-bold text-slate-900">{summary.expectedElecKwh.toLocaleString('en-IN')} kWh</div>
-            <div className="text-[11px] text-slate-500">{summary.connectedKw} kW connected load</div>
+          <div className="p-4">
+            <div className="text-[13px] text-[#47596b] font-medium">Expected Monthly Units</div>
+            <div className="portal-kpi-value text-[#17324d] mt-1">{summary.expectedElecKwh.toLocaleString('en-IN')} kWh</div>
+            <div className="text-[13px] text-[#47596b] mt-1">{summary.connectedKw} kW connected load</div>
           </div>
-          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-            <div className="text-emerald-700">Est. Verified Savings [ESTIMATE]</div>
-            <div className="text-lg font-bold text-emerald-800">{fmtInr(summary.verifiedSavings)}/mo</div>
-            <div className="text-[11px] text-emerald-700">{fmtInr(summary.verifiedSavings * 12)}/year</div>
+          <div className="p-4 bg-[#f4faf7]">
+            <div className="text-[13px] text-[#0c5c42] font-semibold">Est. Verified Savings [ESTIMATE]</div>
+            <div className="portal-kpi-value text-[#0c5c42] mt-1">{fmtInr(summary.verifiedSavings)}/mo</div>
+            <div className="text-[13px] text-[#0c5c42] mt-1">{fmtInr(summary.verifiedSavings * 12)}/year</div>
           </div>
         </div>
 
         {/* FIX 1.3: Before-and-After Conservation Log with 3-Row M&V Breakdown */}
-        <div className="space-y-2.5">
-          <h3 className="text-sm font-bold text-slate-900">
+        <div className="space-y-3">
+          <h3 className="portal-section-title">
             Before-and-After Conservation Log (M&amp;V Breakdown)
           </h3>
           {workspace.tasks.length > 0 ? (
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px]">
+              <table className="portal-table">
+                <thead>
                   <tr>
-                    <th className="p-2.5">Action &amp; Room</th>
-                    <th className="p-2.5">Verification</th>
-                    <th className="p-2.5"><TermTip label="Before-and-After Proof (M&V)" tip="Shows Raw change, Normalized change per person, and the Occupancy/calendar effect." /></th>
-                    <th className="p-2.5">Estimated Monthly Savings [ESTIMATE]</th>
-                    <th className="p-2.5">Audit Assumptions</th>
+                    <th>Action &amp; Room</th>
+                    <th>Verification</th>
+                    <th>
+                      <TermTip
+                        label="Before-and-After Proof (M&V)"
+                        tip="Shows Raw change, Normalized change per person, and the Occupancy/calendar effect."
+                      />
+                    </th>
+                    <th>Estimated Monthly Savings [ESTIMATE]</th>
+                    <th>Audit Assumptions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 tabular-nums">
+                <tbody className="tabular-nums">
                   {workspace.tasks.map((t) => {
                     const mv = computeTaskMV(workspace, t);
                     const badgeClass =
                       mv.verificationLabel === 'VERIFIED (self-reported)'
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-[#eaf5f0] text-[#0c5c42] border border-[#b9dccb]'
                         : mv.verificationLabel === 'MANUAL RECORD'
-                          ? 'bg-sky-100 text-sky-900'
-                          : 'bg-amber-100 text-amber-900';
+                          ? 'bg-[#edf5fa] text-[#1c6391] border border-[#bdd7e8]'
+                          : 'bg-[#fdf6e7] text-[#8a5a0a] border border-[#e5c98a]';
 
                     return (
                       <tr key={t.id}>
-                        <td className="p-2.5">
-                          <div className="font-semibold text-slate-900">{t.title}</div>
-                          <div className="text-[11px] text-slate-500">
+                        <td>
+                          <div className="font-semibold text-[#14222f]">{t.title}</div>
+                          <div className="text-[13px] text-[#47596b] mt-0.5">
                             {t.roomName} · {t.owner}
                           </div>
                         </td>
-                        <td className="p-2.5">
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}`}>
+                        <td>
+                          <span className={`inline-block px-2 py-0.5 rounded-[2px] text-[12px] font-semibold ${badgeClass}`}>
                             {mv.verificationLabel}
                           </span>
-                          <div className="text-[10px] text-slate-600 mt-1">
-                            Audited by: <strong>{t.signedBy || 'Not yet signed'}</strong>
+                          <div className="text-[13px] text-[#47596b] mt-1">
+                            Audited by: <strong className="text-[#14222f]">{t.signedBy || 'Not yet signed'}</strong>
                           </div>
                           {t.evidenceFile && (
-                            <div className="text-[10px] text-slate-500">📎 {t.evidenceFile}</div>
+                            <div className="text-[12px] text-[#47596b] mt-0.5">📎 {t.evidenceFile}</div>
                           )}
                           {mv.isShortWindow && (
-                            <div className="text-[10px] text-amber-800 font-semibold mt-1">Short window (&lt;2 mo)</div>
+                            <div className="text-[12px] text-[#8a5a0a] font-semibold mt-1">Short window (&lt;2 mo)</div>
                           )}
                         </td>
-                        <td className="p-2.5 text-slate-800 space-y-0.5">
+                        <td className="text-[#14222f] space-y-1">
                           {mv.isComputedFromLogs ? (
                             <>
                               <div>
                                 <strong>Raw change:</strong>{' '}
-                                <span className={(mv.rawPct ?? 0) <= 0 ? 'text-emerald-700 font-bold' : 'text-red-700 font-bold'}>
+                                <span className={(mv.rawPct ?? 0) <= 0 ? 'text-[#0c5c42] font-bold' : 'text-[#a3342a] font-bold'}>
                                   {mv.rawPct != null ? `${mv.rawPct > 0 ? '+' : ''}${mv.rawPct}%` : '—'}
                                 </span>{' '}
                                 ({mv.avgRawBefore} → {mv.avgRawAfter} {mv.unit})
                               </div>
                               <div>
                                 <strong>Normalized change:</strong>{' '}
-                                <span className={(mv.normPct ?? 0) <= 0 ? 'text-emerald-700 font-bold' : 'text-red-700 font-bold'}>
+                                <span className={(mv.normPct ?? 0) <= 0 ? 'text-[#0c5c42] font-bold' : 'text-[#a3342a] font-bold'}>
                                   {mv.normPct != null ? `${mv.normPct > 0 ? '+' : ''}${mv.normPct}%` : '—'}
                                 </span>
                               </div>
@@ -348,19 +354,19 @@ export default function ReportsPage() {
                               </div>
                             </>
                           ) : (
-                            <div className="text-slate-600">
+                            <div className="text-[#47596b]">
                               {t.beforeValue ? `${t.beforeValue} ${mv.unit}` : '—'} →{' '}
                               {typeof t.afterValue === 'number' ? `${t.afterValue} ${mv.unit}` : 'Pending'}
                             </div>
                           )}
                         </td>
-                        <td className="p-2.5">
-                          <div className="font-semibold text-emerald-700">{fmtInr(mv.estimatedMonthlySavingsInr)}/mo [ESTIMATE]</div>
-                          <div className="text-[10px] text-slate-500">
+                        <td>
+                          <div className="font-semibold text-[#0c5c42]">{fmtInr(mv.estimatedMonthlySavingsInr)}/mo [ESTIMATE]</div>
+                          <div className="text-[12px] text-[#47596b] mt-0.5">
                             Estimated at flat ₹{mv.tariffUsed}/{t.resource === 'ELECTRICITY' ? 'kWh' : 'unit'} — not a utility bill guarantee
                           </div>
                         </td>
-                        <td className="p-2.5 text-slate-600 max-w-xs">{t.assumptions || 'Standard campus tariff baseline.'}</td>
+                        <td className="text-[#47596b] max-w-xs">{t.assumptions || 'Standard campus tariff baseline.'}</td>
                       </tr>
                     );
                   })}
@@ -368,69 +374,74 @@ export default function ReportsPage() {
               </table>
             </div>
           ) : (
-            <div className="p-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-2">
-              <div className="text-sm font-bold text-slate-900">No reports yet.</div>
-              <p className="text-xs text-slate-600">Add a finding and verify a fix to generate a complete audit report.</p>
-              <Link href="/tasks" className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold">
+            <div className="p-6 rounded-[2px] border border-dashed border-[#b8c5d1] bg-[#f3f5f7] text-center space-y-2.5">
+              <div className="text-[15px] font-bold text-[#17324d]">No reports yet.</div>
+              <p className="text-[14px] text-[#47596b]">Add a finding and verify a fix to generate a complete audit report.</p>
+              <Link href="/tasks" className="portal-btn-primary inline-flex items-center gap-1.5">
                 Go to Tasks →
               </Link>
             </div>
           )}
         </div>
 
-        <div className="space-y-2">
-          <h3 className="text-sm font-bold text-slate-900">NAAC Criterion 7 Checklist</h3>
-          <ul className="text-xs text-slate-700 space-y-1.5 list-disc pl-5">
+        <div className="space-y-2.5 pt-2 border-t border-[#d5dce3]">
+          <h3 className="portal-section-title">NAAC Criterion 7 Checklist</h3>
+          <ul className="text-[14px] text-[#14222f] space-y-2 list-disc pl-5">
             <li>
-              <strong>7.1.2 (Energy Conservation):</strong> {summary.totalAppliances} campus appliances inventoried across{' '}
+              <strong className="text-[#17324d]">7.1.2 (Energy Conservation):</strong> {summary.totalAppliances} campus appliances inventoried across{' '}
               {summary.roomCount} rooms ({summary.expectedElecKwh.toLocaleString('en-IN')} kWh/mo modeled baseline · {kwhPerPerson} kWh/person · {kwhPerSqm} kWh/m²).
             </li>
             <li>
-              <strong>7.1.4 (Water Conservation):</strong> Estimated normal demand {summary.expectedWaterKl} kL/mo across{' '}
+              <strong className="text-[#17324d]">7.1.4 (Water Conservation):</strong> Estimated normal demand {summary.expectedWaterKl} kL/mo across{' '}
               {summary.totalPeople} campus occupants (IS 1172 / CPHEEO norms).
             </li>
             <li>
-              <strong>7.1.5 (Green Campus &amp; M&amp;V Savings):</strong>{' '}
+              <strong className="text-[#17324d]">7.1.5 (Green Campus &amp; M&amp;V Savings):</strong>{' '}
               {workspace.tasks.filter((t) => computeTaskMV(workspace, t).verificationLabel === 'VERIFIED (self-reported)').length} log-verified conservation measures delivering{' '}
               {fmtInr(summary.verifiedSavings * 12)}/year estimated savings (flat-tariff estimate, not a utility bill guarantee).
             </li>
           </ul>
         </div>
+
         {/* Physical Inspection & Utility Proof Summary */}
-        <div className="space-y-2.5 pt-2 border-t border-slate-200">
-          <h3 className="text-sm font-bold text-slate-900">
+        <div className="space-y-3 pt-4 border-t border-[#d5dce3]">
+          <h3 className="portal-section-title">
             Physical Inspections, Disposal Routes &amp; Primary Proof
           </h3>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[13px] text-[#47596b]">
             Waste disposal routes are recorded directly from college records — CampusAudit OS does not claim an inferred landfill diversion percentage.
           </p>
           {(workspace.inspectionLogs || []).length > 0 ? (
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
-              <table className="w-full text-xs text-left">
-                <thead className="bg-slate-50 border-b text-slate-600">
+            <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px]">
+              <table className="portal-table">
+                <thead>
                   <tr>
-                    <th className="p-2">Date</th>
-                    <th className="p-2">Location &amp; Utility</th>
-                    <th className="p-2">Inspector</th>
-                    <th className="p-2">Physical Finding &amp; Action</th>
-                    <th className="p-2">Proof File</th>
+                    <th>Date</th>
+                    <th>Location &amp; Utility</th>
+                    <th>Inspector</th>
+                    <th>Physical Finding &amp; Action</th>
+                    <th>Proof File</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="tabular-nums">
                   {(workspace.inspectionLogs || []).map((ins) => (
                     <tr key={ins.id}>
-                      <td className="p-2 whitespace-nowrap">{ins.date}</td>
-                      <td className="p-2 font-semibold">{ins.location} <span className="text-slate-500 font-normal">({ins.resource})</span></td>
-                      <td className="p-2">{ins.inspector}</td>
-                      <td className="p-2">{ins.finding} — <span className="text-slate-600">{ins.actionTaken}</span></td>
-                      <td className="p-2 text-[11px] text-slate-600">{ins.evidenceFile ? `📎 ${ins.evidenceFile}` : '—'}</td>
+                      <td className="whitespace-nowrap">{ins.date}</td>
+                      <td className="font-semibold text-[#14222f]">
+                        {ins.location} <span className="text-[#47596b] font-normal">({ins.resource})</span>
+                      </td>
+                      <td>{ins.inspector}</td>
+                      <td>
+                        {ins.finding} — <span className="text-[#47596b]">{ins.actionTaken}</span>
+                      </td>
+                      <td className="text-[13px] text-[#47596b]">{ins.evidenceFile ? `📎 ${ins.evidenceFile}` : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           ) : (
-            <div className="text-xs text-slate-500 italic">No physical inspections logged yet. Add them on the Repairs &amp; Before/After page.</div>
+            <div className="text-[14px] text-[#47596b] italic">No physical inspections logged yet. Add them on the Repairs &amp; Before/After page.</div>
           )}
         </div>
       </article>
