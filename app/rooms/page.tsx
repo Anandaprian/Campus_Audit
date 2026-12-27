@@ -47,7 +47,7 @@ export default function RoomsPage() {
   const categories = useMemo(() => Array.from(new Set(APPLIANCE_CATALOG.map((a) => a.category))), []);
 
   if (loading || !workspace || !summary) {
-    return <div className="p-6 text-sm text-slate-500">Loading rooms &amp; appliances...</div>;
+    return <div className="p-6 text-[14px] text-[#47596b]">Loading rooms &amp; appliances...</div>;
   }
 
   const activeBuilding = workspace.buildings.find((b) => b.id === selectedBuildingId) || workspace.buildings[0] || null;
@@ -241,19 +241,19 @@ export default function RoomsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-1">
-            Home Overview / <span className="text-slate-800 font-semibold">Buildings, Floors &amp; Rooms</span>
+          <nav aria-label="Breadcrumb" className="text-[13px] text-[#47596b] mb-1">
+            Home Overview / <span className="text-[#17324d] font-semibold">Buildings, Floors &amp; Rooms</span>
           </nav>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Buildings, Floors &amp; Rooms</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="portal-page-title">Buildings, Floors &amp; Rooms</h1>
+          <p className="text-[14px] text-[#47596b] mt-1">
             Tell us what's on each floor, and we'll calculate what it should cost.
           </p>
         </div>
-        <div className="text-right text-xs bg-white border border-slate-200 rounded-lg px-3.5 py-2 tabular-nums">
-          <div className="text-slate-500">Total Campus Expected Power</div>
-          <div className="text-base font-bold text-emerald-700">
+        <div className="text-right bg-white border border-[#d5dce3] rounded-[2px] px-4 py-2.5 tabular-nums">
+          <div className="text-[13px] text-[#47596b]">Total Campus Expected Power</div>
+          <div className="text-[18px] font-bold text-[#0c5c42]">
             {summary.expectedElecKwh.toLocaleString('en-IN')} kWh/mo · {fmtInr(summary.expectedElecCost)}
           </div>
         </div>
@@ -261,11 +261,14 @@ export default function RoomsPage() {
 
       <GuideBanner text='Create your real Buildings, Floors, and Rooms on the left. Then add appliances on the right and pick a Usage Frequency Template (like "Regular Classroom", "Full-Day Lab", or "Always On 24/7") — or type custom hours and days.' />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Tree */}
-        <div className="lg:col-span-4 space-y-4">
-          <form onSubmit={addBuilding} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">1</span>Add Building / Block</div>
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        {/* Left Tree: 300px column on desktop */}
+        <div className="w-full lg:w-[300px] shrink-0 space-y-5">
+          <form onSubmit={addBuilding} className="card-surface p-5 space-y-3">
+            <div className="flex items-center gap-2 portal-section-title">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">1</span>
+              Add Building / Block
+            </div>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -273,24 +276,27 @@ export default function RoomsPage() {
                 value={newBuildingName}
                 onChange={(e) => setNewBuildingName(e.target.value)}
                 placeholder="e.g. Science Block, Hostel B"
-                className="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
+                className="flex-1 portal-input min-w-0"
               />
-              <button type="submit" className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+              <button type="submit" className="portal-btn-primary shrink-0">
                 Add
               </button>
             </div>
           </form>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-800 text-white text-[10px]">2</span>Add Floors &amp; Pick a Room</div>
+          <div className="card-surface p-5 space-y-3.5">
+            <div className="flex items-center gap-2 portal-section-title">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">2</span>
+              Add Floors &amp; Pick a Room
+            </div>
             {workspace.buildings.length === 0 ? (
-              <div className="p-4 rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center space-y-2">
-                <div className="text-xs font-bold text-slate-900">No rooms yet.</div>
-                <p className="text-[11px] text-slate-600">Add a building, then add floors and rooms inside it.</p>
+              <div className="p-4 rounded-[2px] border border-dashed border-[#b8c5d1] bg-[#f3f5f7] text-center space-y-2.5">
+                <div className="text-[14px] font-bold text-[#17324d]">No rooms yet.</div>
+                <p className="text-[13px] text-[#47596b]">Add a building, then add floors and rooms inside it.</p>
                 <button
                   type="button"
                   onClick={() => document.querySelector<HTMLInputElement>('input[placeholder*="Science Block"]')?.focus()}
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold"
+                  className="portal-btn-primary"
                 >
                   Add first building →
                 </button>
@@ -300,8 +306,8 @@ export default function RoomsPage() {
                 {workspace.buildings.map((b) => (
                   <div
                     key={b.id}
-                    className={`rounded-lg border p-3 space-y-2 ${
-                      b.id === activeBuilding?.id ? 'border-emerald-400 bg-emerald-50/30' : 'border-slate-200 bg-slate-50'
+                    className={`rounded-[2px] border p-3 space-y-2.5 ${
+                      b.id === activeBuilding?.id ? 'border-[#17324d] bg-[#f8fafb]' : 'border-[#d5dce3] bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -312,7 +318,7 @@ export default function RoomsPage() {
                           setSelectedFloorId(null);
                           setSelectedRoomId(null);
                         }}
-                        className="text-left text-xs font-bold text-slate-900 hover:text-emerald-700"
+                        className="text-left text-[14px] font-bold text-[#17324d] hover:underline"
                       >
                         {b.name}
                       </button>
@@ -324,14 +330,14 @@ export default function RoomsPage() {
                             return prev;
                           })
                         }
-                        className="text-[11px] text-slate-400 hover:text-red-600"
+                        className="text-[12px] text-[#47596b] hover:text-[#a3342a] font-medium"
                       >
                         Remove
                       </button>
                     </div>
-                    <div className="pl-2 border-l-2 border-slate-200 space-y-1.5">
+                    <div className="pl-2.5 border-l-2 border-[#d5dce3] space-y-2">
                       {b.floors.map((f) => (
-                        <div key={f.id} className="space-y-1">
+                        <div key={f.id} className="space-y-1.5">
                           <div className="flex items-center justify-between">
                             <button
                               type="button"
@@ -340,12 +346,12 @@ export default function RoomsPage() {
                                 setSelectedFloorId(f.id);
                                 setSelectedRoomId(null);
                               }}
-                              className={`text-xs font-semibold ${f.id === activeFloor?.id ? 'text-emerald-700' : 'text-slate-700'}`}
+                              className={`text-[13px] font-semibold ${f.id === activeFloor?.id ? 'text-[#17324d] underline' : 'text-[#47596b]'}`}
                             >
                               {f.name} ({f.rooms.length})
                             </button>
                           </div>
-                          <div className="pl-2 space-y-1">
+                          <div className="pl-1.5 space-y-1.5">
                             {f.rooms.map((r) => {
                               const st = calcRoomStats(r);
                               const active = r.id === activeRoom?.id;
@@ -358,12 +364,14 @@ export default function RoomsPage() {
                                     setSelectedFloorId(f.id);
                                     setSelectedRoomId(r.id);
                                   }}
-                                  className={`w-full text-left px-2 py-1.5 rounded text-xs flex items-center justify-between gap-1 ${
-                                    active ? 'bg-emerald-600 text-white font-semibold' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                                  className={`w-full text-left px-2.5 py-2 rounded-[2px] text-[13px] flex items-center justify-between gap-2 border ${
+                                    active
+                                      ? 'bg-[#17324d] border-[#17324d] text-white font-semibold'
+                                      : 'bg-white border-[#d5dce3] text-[#14222f] hover:bg-[#eef2f5]'
                                   }`}
                                 >
                                   <span className="truncate">{r.name}</span>
-                                  <span className={`text-[10px] tabular-nums shrink-0 ${active ? 'text-emerald-100' : 'text-slate-500'}`}>
+                                  <span className={`text-[12px] tabular-nums shrink-0 ${active ? 'text-[#d5dce3]' : 'text-[#47596b]'}`}>
                                     {st.kwh} kWh
                                   </span>
                                 </button>
@@ -378,12 +386,12 @@ export default function RoomsPage() {
                           value={floorInputs[b.id] || ''}
                           onChange={(e) => setFloorInputs((prev) => ({ ...prev, [b.id]: e.target.value }))}
                           placeholder="Add floor (e.g. Floor 1)"
-                          className="flex-1 border border-slate-300 rounded px-2 py-1 text-[11px] bg-white"
+                          className="flex-1 min-w-0 portal-input text-[13px]"
                         />
                         <button
                           type="button"
                           onClick={() => addFloor(b.id)}
-                          className="px-2 py-1 rounded bg-slate-800 text-white text-[11px] font-semibold"
+                          className="portal-btn-secondary shrink-0 px-2.5 text-[13px]"
                         >
                           + Floor
                         </button>
@@ -397,25 +405,30 @@ export default function RoomsPage() {
         </div>
 
         {/* Right Editor */}
-        <div className="lg:col-span-8 space-y-4">
+        <div className="flex-1 min-w-0 w-full space-y-6">
           {activeBuilding && activeFloor ? (
-            <form onSubmit={addRoom} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                <span className="inline-flex items-center gap-2"><span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px]">3</span><span>Add Room on <span className="text-emerald-700">{activeBuilding.name} → {activeFloor.name}</span></span></span>
+            <form onSubmit={addRoom} className="card-surface p-5 space-y-4">
+              <div className="portal-section-title">
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-[2px] bg-[#17324d] text-white text-[12px] font-bold">3</span>
+                  <span>
+                    Add Room on <span className="text-[#0c5c42]">{activeBuilding.name} → {activeFloor.name}</span>
+                  </span>
+                </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 <input
                   type="text"
                   required
                   value={newRoomName}
                   onChange={(e) => setNewRoomName(e.target.value)}
                   placeholder="Room name (e.g. Lab 201)"
-                  className="border border-slate-300 rounded-lg px-2.5 py-1.5"
+                  className="portal-input w-full"
                 />
                 <select
                   value={newRoomType}
                   onChange={(e) => setNewRoomType(e.target.value)}
-                  className="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
+                  className="portal-input w-full"
                 >
                   {ROOM_TYPES.map((t) => (
                     <option key={t.value} value={t.value}>{t.label}</option>
@@ -427,7 +440,7 @@ export default function RoomsPage() {
                   value={newRoomArea}
                   onChange={(e) => setNewRoomArea(Number(e.target.value))}
                   placeholder="Area (m²)"
-                  className="border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums"
+                  className="portal-input w-full tabular-nums"
                 />
                 <input
                   type="number"
@@ -435,40 +448,40 @@ export default function RoomsPage() {
                   value={newRoomPeople}
                   onChange={(e) => setNewRoomPeople(Number(e.target.value))}
                   placeholder="People"
-                  className="border border-slate-300 rounded-lg px-2.5 py-1.5 tabular-nums"
+                  className="portal-input w-full tabular-nums"
                 />
               </div>
-              <button type="submit" className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+              <button type="submit" className="portal-btn-primary">
                 Add Room
               </button>
             </form>
           ) : (
-            <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-600">
+            <div className="card-surface p-6 text-center text-[14px] text-[#47596b]">
               Add a building on the left to start creating rooms.
             </div>
           )}
 
           {activeBuilding && activeFloor && activeRoom && activeRoomStats && (
-            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="card-surface p-5 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#d5dce3] pb-4">
                 <div>
-                  <div className="text-[11px] font-semibold text-slate-500">
+                  <div className="text-[13px] font-semibold text-[#47596b]">
                     {activeBuilding.name} · {activeFloor.name}
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900">{activeRoom.name}</h2>
-                  <div className="text-xs text-slate-600 mt-0.5 tabular-nums">
-                    Area: {activeRoom.areaSqm} m² · People: {activeRoom.people} · Connected Load: <strong>{activeRoomStats.kw} kW</strong> · Expected:{' '}
-                    <strong>{activeRoomStats.kwh.toLocaleString('en-IN')} kWh/mo</strong> (
-                    <strong className="text-emerald-700">{fmtInr(activeRoomStats.kwh * Number(workspace.college.tariffPerKwh || 8.5))}/mo</strong>)
+                  <h2 className="text-[22px] font-bold text-[#17324d] mt-0.5">{activeRoom.name}</h2>
+                  <div className="text-[14px] text-[#47596b] mt-1 tabular-nums">
+                    Area: {activeRoom.areaSqm} m² · People: {activeRoom.people} · Connected Load: <strong className="text-[#14222f]">{activeRoomStats.kw} kW</strong> · Expected:{' '}
+                    <strong className="text-[#14222f]">{activeRoomStats.kwh.toLocaleString('en-IN')} kWh/mo</strong> (
+                    <strong className="text-[#0c5c42]">{fmtInr(activeRoomStats.kwh * Number(workspace.college.tariffPerKwh || 8.5))}/mo</strong>)
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={duplicateRoom}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300"
+                    className="portal-btn-secondary inline-flex items-center gap-1.5"
                   >
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="w-4 h-4" />
                     Duplicate Room
                   </button>
                   <button
@@ -481,168 +494,173 @@ export default function RoomsPage() {
                       });
                       setSelectedRoomId(null);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200"
+                    className="min-h-[40px] px-4 py-2 rounded-[2px] bg-[#fdf2f2] hover:bg-[#fbe5e5] text-[#a3342a] text-[14px] font-semibold border border-[#e6b8b4]"
                   >
                     Delete Room
                   </button>
                 </div>
               </div>
 
-              {/* Add Appliance with Auto Usage Frequency Template Dropdown */}
-              <form onSubmit={addCatalogAppliance} className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3 text-xs">
-                <div className="font-bold text-slate-800">3. Add Appliance &amp; Choose Usage Frequency</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block font-semibold text-slate-600 mb-1">Appliance (with real Wattage)</label>
-                    <select
-                      value={catalogId}
-                      onChange={(e) => onCatalogChange(e.target.value)}
-                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white"
-                    >
-                      {categories.map((cat) => (
-                        <optgroup key={cat} label={cat}>
-                          {APPLIANCE_CATALOG.filter((a) => a.category === cat).map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.name} ({a.watts} W)
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
+              {/* Two appliance forms side by side on desktop */}
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                {/* Add Appliance with Auto Usage Frequency Template Dropdown */}
+                <form onSubmit={addCatalogAppliance} className="p-4 rounded-[2px] bg-[#f8fafb] border border-[#d5dce3] space-y-3.5">
+                  <div className="portal-section-title">3. Add Appliance &amp; Choose Usage Frequency</div>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Appliance (with real Wattage)</label>
+                      <select
+                        value={catalogId}
+                        onChange={(e) => onCatalogChange(e.target.value)}
+                        className="w-full portal-input"
+                      >
+                        {categories.map((cat) => (
+                          <optgroup key={cat} label={cat}>
+                            {APPLIANCE_CATALOG.filter((a) => a.category === cat).map((a) => (
+                              <option key={a.id} value={a.id}>
+                                {a.name} ({a.watts} W)
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[#17324d] mb-1">How Frequently Is It Used? (Auto Template)</label>
+                      <select
+                        value={freqId}
+                        onChange={(e) => onFreqTemplateChange(e.target.value)}
+                        className="w-full portal-input font-medium"
+                      >
+                        {USAGE_FREQUENCY_TEMPLATES.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block font-semibold text-slate-600 mb-1">How Frequently Is It Used? (Auto Template)</label>
-                    <select
-                      value={freqId}
-                      onChange={(e) => onFreqTemplateChange(e.target.value)}
-                      className="w-full border border-emerald-300 rounded-lg px-2.5 py-1.5 bg-white font-medium text-slate-900"
-                    >
-                      {USAGE_FREQUENCY_TEMPLATES.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Quantity</label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={apQty}
+                        onChange={(e) => setApQty(Number(e.target.value))}
+                        className="w-full portal-input tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Hours / Day</label>
+                      <input
+                        type="number"
+                        step={0.5}
+                        min={0.5}
+                        max={24}
+                        value={apHours}
+                        onChange={(e) => {
+                          setApHours(Number(e.target.value));
+                          setFreqId('custom');
+                        }}
+                        className="w-full portal-input tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Days / Month</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={31}
+                        value={apDays}
+                        onChange={(e) => {
+                          setApDays(Number(e.target.value));
+                          setFreqId('custom');
+                        }}
+                        className="w-full portal-input tabular-nums"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 items-end">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Quantity</label>
-                    <input
-                      type="number"
-                      min={1}
-                      value={apQty}
-                      onChange={(e) => setApQty(Number(e.target.value))}
-                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Hours / Day</label>
-                    <input
-                      type="number"
-                      step={0.5}
-                      min={0.5}
-                      max={24}
-                      value={apHours}
-                      onChange={(e) => {
-                        setApHours(Number(e.target.value));
-                        setFreqId('custom');
-                      }}
-                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Days / Month</label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={31}
-                      value={apDays}
-                      onChange={(e) => {
-                        setApDays(Number(e.target.value));
-                        setFreqId('custom');
-                      }}
-                      className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white tabular-nums"
-                    />
-                  </div>
-                  <button type="submit" className="col-span-3 sm:col-span-1 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                  <button type="submit" className="w-full portal-btn-primary">
                     Add to Room
                   </button>
-                </div>
-              </form>
-
-              {/* Custom Appliance */}
-              <details className="rounded-lg border border-slate-200 p-3 bg-white text-xs">
-                <summary className="cursor-pointer font-semibold text-slate-700">+ Add a Custom Lab Machine or Appliance</summary>
-                <form onSubmit={addCustomAppliance} className="grid grid-cols-2 sm:grid-cols-6 gap-2 mt-3">
-                  <input
-                    type="text"
-                    required
-                    value={custName}
-                    onChange={(e) => setCustName(e.target.value)}
-                    placeholder="Machine name"
-                    className="col-span-2 border border-slate-300 rounded px-2 py-1.5"
-                  />
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={custWatts}
-                    onChange={(e) => setCustWatts(Number(e.target.value))}
-                    placeholder="Watts"
-                    className="border border-slate-300 rounded px-2 py-1.5 tabular-nums"
-                  />
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={custQty}
-                    onChange={(e) => setCustQty(Number(e.target.value))}
-                    placeholder="Qty"
-                    className="border border-slate-300 rounded px-2 py-1.5 tabular-nums"
-                  />
-                  <select
-                    value={custFreqId}
-                    onChange={(e) => onCustFreqChange(e.target.value)}
-                    className="col-span-2 border border-slate-300 rounded px-2 py-1.5 bg-white"
-                  >
-                    {USAGE_FREQUENCY_TEMPLATES.filter((t) => t.id !== 'custom').map((t) => (
-                      <option key={t.id} value={t.id}>{t.label}</option>
-                    ))}
-                  </select>
-                  <button type="submit" className="col-span-2 sm:col-span-6 px-3 py-1.5 rounded bg-slate-900 text-white font-semibold">
-                    Add Custom Machine
-                  </button>
                 </form>
-              </details>
+
+                {/* Custom Appliance */}
+                <details className="rounded-[2px] border border-[#d5dce3] p-4 bg-[#f8fafb]">
+                  <summary className="cursor-pointer portal-section-title">+ Add a Custom Lab Machine or Appliance</summary>
+                  <form onSubmit={addCustomAppliance} className="space-y-3 mt-3.5">
+                    <input
+                      type="text"
+                      required
+                      value={custName}
+                      onChange={(e) => setCustName(e.target.value)}
+                      placeholder="Machine name"
+                      className="w-full portal-input"
+                    />
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        value={custWatts}
+                        onChange={(e) => setCustWatts(Number(e.target.value))}
+                        placeholder="Watts"
+                        className="w-full portal-input tabular-nums"
+                      />
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        value={custQty}
+                        onChange={(e) => setCustQty(Number(e.target.value))}
+                        placeholder="Qty"
+                        className="w-full portal-input tabular-nums"
+                      />
+                    </div>
+                    <select
+                      value={custFreqId}
+                      onChange={(e) => onCustFreqChange(e.target.value)}
+                      className="w-full portal-input"
+                    >
+                      {USAGE_FREQUENCY_TEMPLATES.filter((t) => t.id !== 'custom').map((t) => (
+                        <option key={t.id} value={t.id}>{t.label}</option>
+                      ))}
+                    </select>
+                    <button type="submit" className="w-full portal-btn-primary">
+                      Add Custom Machine
+                    </button>
+                  </form>
+                </details>
+              </div>
 
               {/* Appliances Table */}
               {activeRoom.appliances.length === 0 ? (
-                <div className="p-4 rounded-lg bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-600 text-center">
-                  No appliances in <strong>{activeRoom.name}</strong> yet. Pick an appliance and usage template above.
+                <div className="p-5 rounded-[2px] bg-[#f3f5f7] border border-dashed border-[#b8c5d1] text-[14px] text-[#47596b] text-center">
+                  No appliances in <strong className="text-[#14222f]">{activeRoom.name}</strong> yet. Pick an appliance and usage template above.
                 </div>
               ) : (
-                <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                  <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px]">
+                  <table className="portal-table">
+                    <thead>
                       <tr>
-                        <th className="p-2.5">Appliance</th>
-                        <th className="p-2.5">Qty × Watts</th>
-                        <th className="p-2.5">Usage Frequency (Change Anytime)</th>
-                        <th className="p-2.5">Monthly kWh</th>
-                        <th className="p-2.5">Est. ₹ / Mo</th>
-                        <th className="p-2.5"></th>
+                        <th>Appliance</th>
+                        <th>Qty × Watts</th>
+                        <th>Usage Frequency (Change Anytime)</th>
+                        <th>Monthly kWh</th>
+                        <th>Est. ₹ / Mo</th>
+                        <th></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 tabular-nums">
+                    <tbody className="tabular-nums">
                       {activeRoom.appliances.map((ap) => {
                         const kwh = calcApplianceMonthlyKwh(ap);
                         return (
                           <tr key={ap.id}>
-                            <td className="p-2.5 font-semibold text-slate-900">{ap.name}</td>
-                            <td className="p-2.5">{ap.qty} × {ap.watts} W</td>
-                            <td className="p-2.5">
-                              <div className="text-[11px] font-semibold text-slate-700">{ap.frequencyLabel || 'Custom'} ({ap.hoursPerDay}h × {ap.daysPerMonth}d)</div>
+                            <td className="font-semibold text-[#14222f]">{ap.name}</td>
+                            <td>{ap.qty} × {ap.watts} W</td>
+                            <td>
+                              <div className="text-[13px] font-semibold text-[#14222f]">{ap.frequencyLabel || 'Custom'} ({ap.hoursPerDay}h × {ap.daysPerMonth}d)</div>
                               <select
                                 aria-label={`Change frequency for ${ap.name}`}
                                 defaultValue=""
