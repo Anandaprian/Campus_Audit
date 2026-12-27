@@ -89,17 +89,20 @@ export default function MethodologyPage() {
 
         <article className="card-surface p-5 space-y-3">
           <h2 className="portal-section-title pb-2.5 border-b border-[var(--row-line)]">
-            2. Real 3-Way Anomaly Check &amp; Confidence
+            2. Multi-Baseline Anomaly Check &amp; Agreement
           </h2>
           <p className="text-[var(--muted)] leading-relaxed">
-            Findings are evaluated across 3 independent checks: (1) <strong>Actual vs. Frozen Expected</strong> (&gt;12% Elec / &gt;15% Water &amp; Waste), (2) <strong>3-Month Rolling Median Trend</strong> (&gt;1.20×), and (3) <strong>Room-Type Benchmark</strong> (&gt;1.20×).
+            Findings are evaluated across 3 complementary baselines sharing the same actual reading: (1) <strong>Actual vs. Frozen Expected</strong> (&gt;12% Elec / &gt;15% Water &amp; Waste), (2) <strong>3-Month Rolling Median Trend</strong> (&gt;1.15×), and (3) <strong>Room-Type Benchmark</strong> (&gt;1.15×).
           </p>
           <div className="p-3.5 rounded-[2px] bg-[#eef2f5] border border-[var(--border)] border-l-[3px] border-l-[var(--navy)]">
             <ul className="list-disc pl-5 text-[var(--text)] space-y-1 text-[13px]">
-              <li><strong>HIGH:</strong> ≥2 checks fire AND ≥3 months of history exist.</li>
+              <li><strong>HIGH (strong multiple baseline agreement):</strong> ≥2 checks fire AND ≥3 months of history exist.</li>
               <li><strong>MEDIUM:</strong> 1 check fires OR only 2 months of history exist.</li>
               <li><strong>LOW:</strong> ≤1 month of history OR main-bill/total-campus fallback only.</li>
             </ul>
+            <p className="text-[12px] text-[var(--muted)] mt-2">
+              Note: Because all 3 checks use the same actual reading, agreement is complementary evidence—not statistically independent witnesses.
+            </p>
           </div>
         </article>
 
@@ -114,10 +117,17 @@ export default function MethodologyPage() {
 
         <article className="card-surface p-5 space-y-3">
           <h2 className="portal-section-title pb-2.5 border-b border-[var(--row-line)]">
-            4. Month-Array M&amp;V (Before vs. After)
+            4. Water (Supply LPCD), Waste Share &amp; M&amp;V
           </h2>
           <p className="text-[var(--muted)] leading-relaxed">
-            Conservation savings are computed from actual logged before-months and after-months, reporting both <strong>Raw change</strong> and <strong>Occupancy-normalized change</strong> (separating real conservation from headcount or holiday drops). Manually typed values are labeled <strong>MANUAL RECORD</strong>.
+            Water meters measure tank input, so normalized intensity is reported as <strong>Supply LPCD</strong> (not downstream consumption). STP/rainwater vs. tanker is reported as <strong>Tanker Displacement %</strong> unless full borewell/municipal supply is metered.
+          </p>
+          <div className="p-3.5 rounded-[2px] bg-[#eef2f5] border border-[var(--border)] border-l-[3px] border-l-[var(--navy)] font-mono text-[12px] text-[var(--text)] space-y-1">
+            <div>Dry Waste Share % = Dry kg ÷ (Wet kg + Dry kg) × 100</div>
+            <div>Waste/Person/Day = Routine kg ÷ (Occupancy × Operating Days)</div>
+          </div>
+          <p className="text-[var(--muted)] leading-relaxed">
+            Water spike conclusions distinguish <strong>Probable loss</strong>, <strong>Leak likely fixed</strong> (repair + 2 normal post-repair months), and <strong>Cause unresolved</strong>. Manually typed values are labeled <strong>MANUAL RECORD</strong>.
           </p>
         </article>
       </div>
@@ -198,7 +208,7 @@ export default function MethodologyPage() {
             <thead>
               <tr>
                 <th>Room Type</th>
-                <th className="text-right"><TermTip label="Water (LPCD)" tip="Litres Per Person Per Day — official Indian water demand norm." /></th>
+                <th className="text-right"><TermTip label="Water (Supply LPCD)" tip="Litres Supplied Per Person Per Day — tank input benchmark." /></th>
                 <th className="text-right">Waste (kg/p/day)</th>
                 <th className="text-right"><TermTip label="EUI (kWh/m²/mo)" tip="Energy Use Intensity — electricity used per square metre per month." /></th>
                 <th>Citation Reference</th>
