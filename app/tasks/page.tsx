@@ -282,6 +282,35 @@ export default function TasksPage() {
                     </span>
                   </div>
 
+                  {t.resource === 'WATER' && (() => {
+                    const postCount = t.postMonths?.length ?? 0;
+                    const normDrop = mv.normalizedChangePct;
+                    const waterConclusion =
+                      t.status === 'VERIFIED' && postCount >= 2 && normDrop !== null && normDrop <= -10
+                        ? {
+                            label: 'Leak likely fixed',
+                            style: 'bg-[#eaf5f0] text-[#0c5c42] border-[#b9dccb]',
+                            note: 'Documented repair plus ≥2 post-repair months improved from baseline.',
+                          }
+                        : t.status === 'OPEN'
+                          ? {
+                              label: 'Probable loss',
+                              style: 'bg-[#fdf6e7] text-[#8a5a0a] border-[#e5c98a]',
+                              note: 'Normalized Supply LPCD spike pending physical check and repair record.',
+                            }
+                          : {
+                              label: 'Cause unresolved',
+                              style: 'bg-[#edf5fa] text-[#1c6391] border-[#bdd7e8]',
+                              note: 'Needs documented repair plus 2 consecutive normal post-repair months to confirm.',
+                            };
+                    return (
+                      <div className={`px-3 py-2 rounded-[2px] border text-[12px] flex flex-wrap items-center gap-2 ${waterConclusion.style}`}>
+                        <span className="font-bold uppercase tracking-wide">{waterConclusion.label}:</span>
+                        <span>{waterConclusion.note}</span>
+                      </div>
+                    );
+                  })()}
+
                   <div>
                     <div className="text-[16px] font-bold text-[#17324d]">{t.title}</div>
                     <div className="text-[13px] text-[#47596b] mt-1 flex flex-wrap items-center gap-x-2">
