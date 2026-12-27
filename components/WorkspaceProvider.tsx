@@ -13,6 +13,7 @@ interface WorkspaceContextValue {
   switchMode: (target: 'REAL' | 'DEMO') => Promise<void>;
   updateWorkspace: (updater: (prev: CampusWorkspace) => CampusWorkspace) => Promise<void>;
   resetDemo: () => Promise<void>;
+  resetReal: () => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -94,9 +95,22 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     }
   }, [mode, showToast]);
 
+  const resetReal = useCallback(async () => {
+    const res = await fetch('/api/workspace', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset-real' }),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (mode === 'REAL') setWorkspace(json.workspace);
+      showToast('Real Campus Mode reset to empty (all buildings, bills, logs, and tasks cleared).');
+    }
+  }, [mode, showToast]);
+
   return (
     <WorkspaceContext.Provider
-      value={{ mode, workspace, loading, toast, showToast, clearToast, switchMode, updateWorkspace, resetDemo }}
+      value={{ mode, workspace, loading, toast, showToast, clearToast, switchMode, updateWorkspace, resetDemo, resetReal }}
     >
       {children}
     </WorkspaceContext.Provider>

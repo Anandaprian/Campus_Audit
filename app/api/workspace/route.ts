@@ -2,7 +2,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getWorkspace, resetDemoWorkspace, saveWorkspace } from '@/lib/workspaceStore';
+import { getWorkspace, resetDemoWorkspace, resetRealWorkspace, saveWorkspace } from '@/lib/workspaceStore';
 import type { CampusWorkspace } from '@/lib/catalog';
 
 export async function GET(req: NextRequest) {
@@ -32,6 +32,10 @@ export async function POST(req: NextRequest) {
     if (body.action === 'reset-demo') {
       const workspace = resetDemoWorkspace();
       return NextResponse.json({ mode: 'DEMO', workspace });
+    }
+    if (body.action === 'reset-real') {
+      const workspace = resetRealWorkspace();
+      return NextResponse.json({ mode: 'REAL', workspace });
     }
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   } catch (err) {

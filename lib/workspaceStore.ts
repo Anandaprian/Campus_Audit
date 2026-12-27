@@ -370,3 +370,8 @@ export function resetDemoWorkspace(): CampusWorkspace {
   const fresh = createDemoWorkspace();
   return saveWorkspace('DEMO', fresh);
 }
+
+export function resetRealWorkspace(): CampusWorkspace {
+  const fresh = createEmptyRealWorkspace();
+  return saveWorkspace('REAL', fresh);
+}

@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { mode, workspace, toast, clearToast, switchMode, resetDemo } = useWorkspace();
+  const { mode, workspace, toast, clearToast, switchMode, resetDemo, resetReal } = useWorkspace();
 
   const isHome = pathname === '/';
   const isDemo = mode === 'DEMO';
@@ -222,6 +222,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 Switch to Real Campus
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Real Mode Strip with Reset Option */}
+      {!isDemo && (
+        <div className="no-print bg-[#eef2f5] border-b border-[var(--border)]">
+          <div className="max-w-[1344px] mx-auto px-4 lg:px-12 py-2 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--muted)]">
+            <span>
+              <strong className="text-[var(--navy)]">Real Campus Mode:</strong> Data is saved locally in SQLite. Use reset to clear all buildings, bills, logs, and tasks back to 0.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    'Reset ALL Real Campus data back to empty (0)? This permanently deletes your buildings, rooms, bills, logs, calendar adjustments, tasks, and inspection logs. Demo Mode is not affected.'
+                  )
+                ) {
+                  resetReal();
+                }
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-white border border-[#e3b8b4] text-[#a3342a] font-semibold hover:bg-[#fdf2f2] text-[13px]"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset Real Data
+            </button>
           </div>
         </div>
       )}
