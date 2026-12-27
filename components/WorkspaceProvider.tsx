@@ -69,6 +69,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       setWorkspace((prev) => {
         if (!prev) return prev;
         const next = updater(structuredClone(prev));
+        if (!next || !next.college) return prev;
         fetch('/api/workspace', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },

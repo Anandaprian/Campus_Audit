@@ -109,6 +109,7 @@ export default function BillsAndExcelPage() {
     }
     updateWorkspace((prev) => {
       prev.bills = prev.bills.filter((item) => item.id !== id);
+      return prev;
     });
     showToast(`Deleted saved bill for ${month}.`);
   }

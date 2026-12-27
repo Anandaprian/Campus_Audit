@@ -284,7 +284,7 @@ export default function TasksPage() {
 
                   {t.resource === 'WATER' && (() => {
                     const postCount = t.postMonths?.length ?? 0;
-                    const normDrop = mv.normalizedChangePct;
+                    const normDrop = mv.normPct;
                     const waterConclusion =
                       t.status === 'VERIFIED' && postCount >= 2 && normDrop !== null && normDrop <= -10
                         ? {
