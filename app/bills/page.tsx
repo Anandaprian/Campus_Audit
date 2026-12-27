@@ -104,14 +104,25 @@ export default function BillsAndExcelPage() {
   }
 
   function deleteBill(id: string, month: string) {
-    if (!window.confirm(`Delete saved bill for ${month}? This cannot be undone.`)) {
+    if (
+      !window.confirm(
+        `Delete saved bill for ${month}? Matching monthly logs and frozen baselines for ${month} will also be removed so the trend graph updates cleanly.`
+      )
+    ) {
       return;
     }
     updateWorkspace((prev) => {
       prev.bills = prev.bills.filter((item) => item.id !== id);
+      const stillHasBillForMonth = prev.bills.some((item) => item.month === month);
+      if (!stillHasBillForMonth) {
+        prev.monthlyLogs = (prev.monthlyLogs || []).filter((log) => log.month !== month);
+        if (prev.monthlyBaselines) {
+          prev.monthlyBaselines = prev.monthlyBaselines.filter((b) => b.periodMonth !== month);
+        }
+      }
       return prev;
     });
-    showToast(`Deleted saved bill for ${month}.`);
+    showToast(`Deleted saved bill and updated graph data for ${month}.`);
   }
 
   function saveBill(e: React.FormEvent) {
