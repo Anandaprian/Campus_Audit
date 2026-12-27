@@ -82,13 +82,13 @@ export function TrendChart({
       : 'kg';
 
   const barColor =
-    resource === 'ELECTRICITY' ? '#059669' : resource === 'WATER' ? '#0284c7' : '#d97706';
+    '#17324d';
 
   return (
     <div className="w-full h-72">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 10, right: 20, bottom: 5, left: 0 }} barGap={-28}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e3e8ed" />
           <XAxis dataKey="period_month" tick={{ fontSize: 12 }} />
           <YAxis tick={{ fontSize: 12 }} />
           <Tooltip
@@ -98,24 +98,24 @@ export function TrendChart({
           <Bar
             dataKey={expectedKey}
             name={`Expected Snapshot (${unitLabel})`}
-            fill="#e2e8f0"
-            stroke="#94a3b8"
+            fill="#eef2f5"
+            stroke="#b8c5d1"
             strokeWidth={1.5}
             barSize={44}
-            radius={[6, 6, 0, 0]}
+            radius={[2, 2, 0, 0]}
           />
           <Bar
             dataKey={actualKey}
             name={`Actual (${unitLabel}) — Red = Spike`}
             fill={barColor}
             barSize={30}
-            radius={[6, 6, 0, 0]}
+            radius={[2, 2, 0, 0]}
           >
             {data.map((entry, idx) => {
               const act = Number(entry[actualKey]);
               const exp = Number(entry[expectedKey]);
               const isSpike = exp > 0 && act > exp * 1.12;
-              return <Cell key={`cell-${idx}`} fill={isSpike ? '#ef4444' : barColor} />;
+              return <Cell key={`cell-${idx}`} fill={isSpike ? '#a3342a' : barColor} />;
             })}
           </Bar>
           <Line

@@ -48,67 +48,126 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f6f7f5] text-slate-900">
-      {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col w-64 bg-[#0b1220] text-slate-100 shrink-0 border-r border-slate-800/80">
-        <div className="p-5 border-b border-slate-800/80">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <Activity className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div>
-              <div className="font-bold text-base tracking-tight text-white leading-tight">CampusAudit OS</div>
-              <div className="text-[11px] text-slate-400">Campus Resource Audit</div>
-            </div>
-          </Link>
-        </div>
-
-        <nav aria-label="Main Navigation" className="flex-1 p-3.5 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
+    <div className="min-h-screen flex flex-col bg-[var(--page)] text-[var(--text)]">
+      {/* Full-width Institution Portal Navy Header (Two Rows on Desktop) */}
+      <header className="no-print sticky top-0 z-30 bg-[var(--navy)] text-white border-b border-[var(--navy-dark)]">
+        {/* Row 1: Logo on left; Workspace, College Name, Demo Badge, Mode Status & Toggle on right */}
+        <div className="border-b border-[var(--navy-divider)]">
+          <div className="max-w-[1344px] mx-auto px-4 lg:px-12 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                className="lg:hidden p-2 rounded-[2px] border border-[var(--navy-divider)] text-white hover:bg-[var(--navy-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--gold)]"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
               <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold transition ${
-                  active
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                href="/"
+                className="flex items-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-[var(--gold)] rounded-[2px]"
+              >
+                <div className="w-8 h-8 rounded-[2px] bg-[var(--navy-dark)] border border-[var(--navy-divider)] flex items-center justify-center shrink-0">
+                  <Activity className="w-4 h-4 text-[var(--gold)]" />
+                </div>
+                <div>
+                  <div className="font-bold text-[16px] tracking-tight text-white leading-tight">CampusAudit OS</div>
+                  <div className="text-[12px] text-slate-300 leading-tight">Campus Resource Audit</div>
+                </div>
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-3 flex-wrap justify-end">
+              <div className="text-right min-w-0 hidden sm:block">
+                <div className="text-[11px] font-semibold tracking-wide text-slate-300">
+                  {isDemo ? 'Demo Practice Campus' : 'Real Campus Workspace'}
+                </div>
+                <div className="text-[14px] font-semibold text-white truncate max-w-[320px]">
+                  {workspace?.college.name
+                    ? `${workspace.college.name}${workspace.college.city ? ' · ' + workspace.college.city : ''}`
+                    : 'My College (Start at 0 — Set Up Below)'}
+                </div>
+              </div>
+
+              {isDemo && (
+                <span className="inline-flex items-center px-2 py-1 rounded-[2px] text-[12px] font-bold bg-[#3a2c12] text-[#f5d08a] border border-[var(--gold)]">
+                  [DEMO DATA]
+                </span>
+              )}
+
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] text-[13px] font-semibold border ${
+                  isDemo
+                    ? 'bg-[var(--navy-dark)] text-amber-200 border-[var(--navy-divider)]'
+                    : 'bg-[#0e3a2b] text-emerald-100 border-[#24664f]'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+                <span className={`w-2 h-2 rounded-[2px] ${isDemo ? 'bg-[var(--gold)]' : 'bg-emerald-400'}`} />
+                {isDemo ? 'Demo Mode' : 'Real Mode'}
+              </span>
 
-        <div className="p-4 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-1">
-          <div className="font-semibold text-slate-200">Zero-Hardware Audit Engine</div>
-          <p className="leading-relaxed">
-            Powered by monthly utility bills, Excel/CSV sub-meter logs, room appliance inventories, and frozen monthly baselines.
-          </p>
+              <button
+                type="button"
+                onClick={() => switchMode(isDemo ? 'REAL' : 'DEMO')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-[13px] font-semibold border border-[var(--navy-divider)] bg-[var(--navy-dark)] text-white hover:bg-[#091827] focus:outline-none focus:ring-2 focus:ring-[var(--gold)]"
+              >
+                {isDemo ? <Building2 className="w-3.5 h-3.5" /> : <PlayCircle className="w-3.5 h-3.5" />}
+                {isDemo ? 'Back to Real Campus' : 'Try Demo Mode'}
+              </button>
+            </div>
+          </div>
         </div>
-      </aside>
 
-      {/* Mobile Drawer */}
+        {/* Row 2: Six Navigation Links with 3px Gold Underline on Active Page (Desktop) */}
+        <nav aria-label="Main Navigation" className="hidden lg:block bg-[var(--navy)]">
+          <div className="max-w-[1344px] mx-auto px-4 lg:px-12 flex items-center gap-6 overflow-x-auto">
+            {NAV_ITEMS.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`py-3 text-[14px] whitespace-nowrap border-b-[3px] focus:outline-none focus:ring-2 focus:ring-[var(--gold)] ${
+                    active
+                      ? 'border-[var(--gold)] text-white font-bold'
+                      : 'border-transparent text-slate-200 font-medium hover:text-white hover:border-[var(--navy-divider)]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </header>
+
+      {/* Mobile Slide-Over Drawer (below lg) */}
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-50 lg:hidden flex">
-          <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px]" />
-          <aside className="relative z-10 w-72 max-w-[82vw] h-full bg-[#0b1220] text-slate-100 flex flex-col shadow-xl">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-sm text-white">CampusAudit OS</span>
+          <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-[#0d2236]/60" />
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full bg-[var(--navy)] text-white flex flex-col border-r border-[var(--navy-divider)]">
+            <div className="p-4 border-b border-[var(--navy-divider)] flex items-center justify-between">
+              <span className="font-bold text-[15px] text-white">CampusAudit OS</span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close menu"
-                className="p-1.5 rounded text-slate-300 hover:bg-slate-800"
+                className="p-1.5 rounded-[2px] text-slate-200 hover:bg-[var(--navy-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--gold)]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <nav aria-label="Mobile Navigation" className="flex-1 p-3 space-y-1">
+            <div className="px-4 py-3 border-b border-[var(--navy-divider)] sm:hidden">
+              <div className="text-[11px] font-semibold text-slate-300">
+                {isDemo ? 'Demo Practice Campus' : 'Real Campus Workspace'}
+              </div>
+              <div className="text-[14px] font-semibold text-white truncate">
+                {workspace?.college.name
+                  ? `${workspace.college.name}${workspace.college.city ? ' · ' + workspace.college.city : ''}`
+                  : 'My College (Start at 0 — Set Up Below)'}
+              </div>
+            </div>
+            <nav aria-label="Mobile Navigation" className="flex-1 p-3 space-y-1 overflow-y-auto">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = pathname === item.href;
@@ -117,8 +176,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-semibold ${
-                      active ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800'
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[2px] text-[14px] border-l-[3px] ${
+                      active
+                        ? 'bg-[var(--navy-dark)] border-[var(--gold)] text-white font-bold'
+                        : 'border-transparent text-slate-200 font-medium hover:bg-[var(--navy-dark)] hover:text-white'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -131,117 +192,80 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {isDemo && (
-          <div className="no-print bg-amber-50 border-b border-amber-200 px-4 lg:px-6 py-2">
-            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
-              <div className="flex items-center gap-2">
-                <FlaskConical className="w-4 h-4 text-amber-700 shrink-0" />
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 font-extrabold text-[10px] tracking-wide">
-                  [DEMO DATA]
-                </span>
-                <span>
-                  <strong>Demo Mode Active:</strong> You are exploring synthetic sample college data. Your Real Campus records stay untouched.
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={resetDemo}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-amber-300 text-amber-950 font-semibold hover:bg-amber-100/60"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Reset Demo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode('REAL')}
-                  className="px-2.5 py-1 rounded-md bg-[#0b1220] text-white font-semibold hover:bg-slate-800"
-                >
-                  Switch to Real Campus
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 lg:px-6 py-3">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open menu"
-                className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
-              >
-                <Menu className="w-4 h-4" />
-              </button>
-              {!isHome && (
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 shrink-0"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  Back
-                </button>
-              )}
-              <div className="min-w-0">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  {isDemo ? 'Demo Practice Campus' : 'Real Campus Workspace'}
-                </div>
-                <div className="text-sm font-bold text-slate-900 truncate">
-                  {workspace?.college.name
-                    ? `${workspace.college.name}${workspace.college.city ? ' · ' + workspace.college.city : ''}`
-                    : 'My College (Start at 0 — Set Up Below)'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {isDemo && (
-                <span className="inline-flex items-center px-2 py-1 rounded-md text-[10px] font-extrabold tracking-wide bg-amber-100 text-amber-950 border border-amber-300">
-                  [DEMO DATA]
-                </span>
-              )}
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${
-                  isDemo
-                    ? 'bg-amber-50 text-amber-900 border-amber-300'
-                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full ${isDemo ? 'bg-amber-500' : 'bg-emerald-500'}`} />
-                {isDemo ? 'Demo Mode' : 'Real Mode'}
+      {/* Demo Mode Strip */}
+      {isDemo && (
+        <div className="no-print bg-[#fdf7eb] border-b border-[#e2c78a]">
+          <div className="max-w-[1344px] mx-auto px-4 lg:px-12 py-2.5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#5c3c06]">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <FlaskConical className="w-4 h-4 text-[var(--waste)] shrink-0" />
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] bg-[#f3e1ba] text-[#5c3c06] border border-[#d6b368] font-bold text-[12px]">
+                [DEMO DATA]
               </span>
+              <span>
+                <strong>Demo Mode Active:</strong> You are exploring synthetic sample college data. Your Real Campus records stay untouched.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => switchMode(isDemo ? 'REAL' : 'DEMO')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 transition"
+                onClick={resetDemo}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-white border border-[#9fb0c0] text-[var(--text)] font-semibold hover:bg-[var(--table-header)] text-[13px]"
               >
-                {isDemo ? <Building2 className="w-3.5 h-3.5" /> : <PlayCircle className="w-3.5 h-3.5" />}
-                {isDemo ? 'Back to Real Campus' : 'Try Demo Mode'}
+                <RotateCcw className="w-3.5 h-3.5" />
+                Reset Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('REAL')}
+                className="px-3 py-1.5 rounded-[2px] bg-[var(--navy)] text-white font-semibold hover:bg-[var(--navy-dark)] text-[13px]"
+              >
+                Switch to Real Campus
               </button>
             </div>
           </div>
-        </header>
+        </div>
+      )}
 
-        {toast && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="no-print fixed bottom-5 right-5 z-50 max-w-md bg-[#0b1220] text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-xs flex items-center justify-between gap-3"
-          >
-            <span>{toast}</span>
-            <button type="button" onClick={clearToast} className="text-slate-300 hover:text-white font-semibold">
-              Close
+      {/* Main Content Area */}
+      <main className="flex-1 w-full max-w-[1344px] mx-auto px-4 lg:px-12 pt-8 pb-12">
+        {!isHome && (
+          <div className="no-print mb-4">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-[13px] font-semibold border border-[#9fb0c0] bg-white text-[var(--text)] hover:bg-[var(--table-header)]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back
             </button>
           </div>
         )}
+        {children}
+      </main>
 
-        <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">{children}</main>
-      </div>
+      {/* Institution Footer Note */}
+      <footer className="no-print border-t border-[var(--border)] bg-white mt-auto">
+        <div className="max-w-[1344px] mx-auto px-4 lg:px-12 py-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--muted)]">
+          <div className="font-semibold text-[var(--navy)]">Zero-Hardware Audit Engine</div>
+          <p>
+            Powered by monthly utility bills, Excel/CSV sub-meter logs, room appliance inventories, and frozen monthly baselines.
+          </p>
+        </div>
+      </footer>
+
+      {/* Flat Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print fixed bottom-5 right-5 z-50 max-w-md bg-[var(--navy-dark)] text-white px-4 py-3 rounded-[2px] border border-[var(--navy-divider)] text-[14px] flex items-center justify-between gap-4"
+        >
+          <span>{toast}</span>
+          <button type="button" onClick={clearToast} className="text-[var(--gold)] hover:text-white font-semibold shrink-0">
+            Close
+          </button>
+        </div>
+      )}
     </div>
   );
 }
