@@ -156,20 +156,28 @@ export function computeExpectedZoneLoads(
 /** Fair Comparison Normalization Scores */
 export function computeNormalizedScores(log: UtilityLog, zone: Zone) {
   const eui = round2(safeDivide(log.elec_kwh, zone.area_sqm));
+  // Meter measures input/supply to tank, not downstream consumption
   const lpcd = round2(
     safeDivide(log.water_kl * 1000, log.occupancy_snapshot * log.operating_days_snapshot)
   );
   const routineWasteKg = log.waste_wet_kg + log.waste_dry_kg;
   const wastePerPerson = round2(safeDivide(routineWasteKg, log.occupancy_snapshot));
-  const diversionRatePct = round2(
+  const wastePerPersonDay = round2(
+    safeDivide(routineWasteKg, log.occupancy_snapshot * log.operating_days_snapshot)
+  );
+  // Dry fraction of wet+dry waste (NOT true landfill diversion without recycled+composted logs)
+  const drySharePct = round2(
     safeDivide(log.waste_dry_kg * 100, log.waste_wet_kg + log.waste_dry_kg)
   );
 
   return {
     eui,
     lpcd,
+    supplyLpcd: lpcd,
     wastePerPerson,
-    diversionRatePct,
+    wastePerPersonDay,
+    drySharePct,
+    diversionRatePct: drySharePct,
     routineWasteKg: round2(routineWasteKg) ?? 0,
   };
 }
@@ -193,7 +201,7 @@ export function runThreeWayAnomalyCheck(
       benchmarkVariancePct: null,
       bottomUpVariancePct: null,
       normalizedScore: null,
-      normalizedUnit: resource === 'ELECTRICITY' ? 'kWh/m²' : resource === 'WATER' ? 'LPCD' : 'kg/person',
+      normalizedUnit: resource === 'ELECTRICITY' ? 'kWh/m²' : resource === 'WATER' ? 'Supply LPCD' : 'kg/person/mo',
       targetScore:
         resource === 'ELECTRICITY'
           ? zone.target_eui
@@ -242,7 +250,7 @@ export function runThreeWayAnomalyCheck(
       : zone.target_waste_kg;
 
   const normalizedUnit =
-    resource === 'ELECTRICITY' ? 'kWh/m²' : resource === 'WATER' ? 'LPCD' : 'kg/person';
+    resource === 'ELECTRICITY' ? 'kWh/m²' : resource === 'WATER' ? 'Supply LPCD' : 'kg/person/mo';
 
   // 1. Own Trend Check (vs 3-month rolling median)
   const rollingMed = median(recent3.map(getActual));
@@ -304,6 +312,8 @@ export function runThreeWayAnomalyCheck(
   }
 
   const baselineMonthsCount = history.length;
+  // Note: the 3 checks are complementary baselines sharing the same actual reading
+  // ("multiple baseline agreement"), not statistically independent witnesses.
   let confidence: ConfidenceLevel = 'LOW';
   if (checksTriggered.length >= 2 && baselineMonthsCount >= 3) {
     confidence = 'HIGH';
@@ -313,7 +323,7 @@ export function runThreeWayAnomalyCheck(
     confidence = 'LOW';
   }
 
-  // Honest wording for Primary Suspect
+  // Honest wording for Primary Suspect with cause-confirmation & split waste findings
   let primarySuspect = 'Operating within normal range';
   if (status === 'EXPLAINED_BY_EVENT') {
     primarySuspect = `EXPLAINED BY LOGGED EVENT: ${calendarForLatest?.notes || 'Scheduled campus event'}`;
@@ -330,11 +340,52 @@ export function runThreeWayAnomalyCheck(
         primarySuspect = 'Primary Suspect: Unmetered after-hours load — needs physical check';
       }
     } else if (resource === 'WATER') {
+      const stableOcc =
+        recent3.length > 0 &&
+        Math.abs(latest.occupancy_snapshot - (median(recent3.map((r) => r.occupancy_snapshot)) ?? latest.occupancy_snapshot)) <=
+          latest.occupancy_snapshot * 0.1;
+      const waterConclusion = stableOcc && !isFestivalMonth ? 'Probable loss' : 'Cause unresolved';
       primarySuspect =
-        'Primary Suspect: Overhead tank overflow or flush-valve pipe leak — check midnight tank drop';
+        `${waterConclusion}: Supply LPCD spike — check overhead tank overflow, flush-valve pipe leak, or midnight tank drop (confirm with repair record & 2 normal post-repair months)`;
     } else {
+      // Split waste finding: total generation spike vs wet/dry composition shift
+      const priorDryShares = recent3
+        .map((l) => safeDivide(l.waste_dry_kg * 100, l.waste_wet_kg + l.waste_dry_kg))
+        .filter((v): v is number => v !== null);
+      const medDryShare = median(priorDryShares);
+      const curDryShare = scores.drySharePct;
+      const dryShiftPts =
+        curDryShare !== null && medDryShare !== null ? round2(curDryShare - medDryShare) : null;
+      const ratioAbnormal = dryShiftPts !== null && Math.abs(dryShiftPts) >= 15;
+
+      if (ratioAbnormal && dryShiftPts !== null) {
+        if (dryShiftPts <= -15) {
+          primarySuspect =
+            'Both total waste and wet share abnormal — inspect mess, canteen, green bins, and central weighing pad logs';
+        } else {
+          primarySuspect =
+            'Both total waste and dry share abnormal — inspect offices, shops, event venues, and central weighing pad logs';
+        }
+      } else {
+        primarySuspect =
+          'Total waste generation spike above baseline — inspect canteen, hostel, event areas, and collection register';
+      }
+    }
+  } else if (resource === 'WASTE' && recent3.length > 0) {
+    // Check composition/segregation shift even when total weight is normal
+    const priorDryShares = recent3
+      .map((l) => safeDivide(l.waste_dry_kg * 100, l.waste_wet_kg + l.waste_dry_kg))
+      .filter((v): v is number => v !== null);
+    const medDryShare = median(priorDryShares);
+    const curDryShare = scores.drySharePct;
+    const dryShiftPts =
+      curDryShare !== null && medDryShare !== null ? round2(curDryShare - medDryShare) : null;
+    if (dryShiftPts !== null && dryShiftPts <= -15) {
       primarySuspect =
-        'Primary Suspect: Unsegregated wet/dry waste surge — inspect central weighing pad logs';
+        'Composition shift: Wet share far above normal range — inspect mess, canteen, and green bins';
+    } else if (dryShiftPts !== null && dryShiftPts >= 15) {
+      primarySuspect =
+        'Composition shift: Dry share far above normal range — inspect offices, shops, and event venues';
     }
   }
 
@@ -466,9 +517,9 @@ export function analyzeCampusBillsAndSilentLosses(
     });
   }
 
-  // 5. STP Recycled Water %
-  const totalWaterSources = latest.tanker_kl + latest.stp_recycled_kl;
-  const stpRecyclePct = round2(safeDivide(latest.stp_recycled_kl * 100, totalWaterSources));
+  // 5. Tanker Displacement % (Recycled vs Tanker+Recycled only; excludes borewell/municipal supply)
+  const totalTankerAndRecycled = latest.tanker_kl + latest.stp_recycled_kl;
+  const stpRecyclePct = round2(safeDivide(latest.stp_recycled_kl * 100, totalTankerAndRecycled));
 
   const totalPenaltiesAllMonths = billsAsc.reduce((s, b) => s + b.eb_penalty_inr, 0);
 
@@ -484,6 +535,7 @@ export function analyzeCampusBillsAndSilentLosses(
     solarDustDropAlert,
     solarDropPct,
     stpRecyclePct,
+    tankerDisplacementPct: stpRecyclePct,
     alerts,
   };
 }
