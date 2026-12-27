@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FileSpreadsheet, Upload } from 'lucide-react';
+import { FileSpreadsheet, Trash2, Upload } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { GuideBanner } from '@/components/GuideBanner';
 import { getCurrentMonthKey } from '@/lib/dateUtils';
@@ -101,6 +101,16 @@ export default function BillsAndExcelPage() {
       showToast(`Loaded "${file.name}" into the 5-second review box.`);
     };
     reader.readAsText(file);
+  }
+
+  function deleteBill(id: string, month: string) {
+    if (!window.confirm(`Delete saved bill for ${month}? This cannot be undone.`)) {
+      return;
+    }
+    updateWorkspace((prev) => {
+      prev.bills = prev.bills.filter((item) => item.id !== id);
+    });
+    showToast(`Deleted saved bill for ${month}.`);
   }
 
   function saveBill(e: React.FormEvent) {
@@ -831,6 +841,7 @@ export default function BillsAndExcelPage() {
                     <th>Amount</th>
                     <th>Solar / DG / STP / Waste Route</th>
                     <th>Primary Proof &amp; Trail</th>
+                    <th className="text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">
@@ -862,6 +873,18 @@ export default function BillsAndExcelPage() {
                           <div className="font-medium text-[#17324d]">📎 {b.evidenceRef || b.fileName}</div>
                         )}
                         <div>{b.updatedAt ? `Last edited: ${b.updatedAt}` : b.createdAt ? `Saved: ${b.createdAt}` : 'Recorded'}</div>
+                      </td>
+                      <td className="text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => deleteBill(b.id, b.month)}
+                          title={`Delete saved bill for ${b.month}`}
+                          aria-label={`Delete saved bill for ${b.month}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] border border-[#e3b8b4] bg-[#fdf2f2] text-[#a3342a] hover:bg-[#fae2e0] text-[12px] font-semibold"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
                       </td>
                     </tr>
                   ))}
