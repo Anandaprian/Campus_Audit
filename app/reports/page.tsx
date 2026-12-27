@@ -392,8 +392,8 @@ export default function ReportsPage() {
               {summary.roomCount} rooms ({summary.expectedElecKwh.toLocaleString('en-IN')} kWh/mo modeled baseline · {kwhPerPerson} kWh/person · {kwhPerSqm} kWh/m²).
             </li>
             <li>
-              <strong className="text-[#17324d]">7.1.4 (Water Conservation):</strong> Estimated normal demand {summary.expectedWaterKl} kL/mo across{' '}
-              {summary.totalPeople} campus occupants (IS 1172 / CPHEEO norms).
+              <strong className="text-[#17324d]">7.1.4 (Water Conservation — Supply LPCD):</strong> Estimated normal demand {summary.expectedWaterKl} kL/mo across{' '}
+              {summary.totalPeople} campus occupants (IS 1172 / CPHEEO tank-input supply norms; STP/rainwater reported as tanker displacement % when borewell/municipal supply is unmetered).
             </li>
             <li>
               <strong className="text-[#17324d]">7.1.5 (Green Campus &amp; M&amp;V Savings):</strong>{' '}
@@ -409,7 +409,7 @@ export default function ReportsPage() {
             Physical Inspections, Disposal Routes &amp; Primary Proof
           </h3>
           <p className="text-[13px] text-[#47596b]">
-            Waste disposal routes are recorded directly from college records — CampusAudit OS does not claim an inferred landfill diversion percentage.
+            Waste disposal routes are recorded directly from college records — dry vs. wet percentage is labeled as <strong>Dry Waste Share</strong>, not inferred landfill diversion. Anomaly confidence reflects <strong>multiple baseline agreement</strong> (complementary baselines sharing the same reading).
           </p>
           {(workspace.inspectionLogs || []).length > 0 ? (
             <div className="overflow-x-auto border border-[#d5dce3] rounded-[2px]">
