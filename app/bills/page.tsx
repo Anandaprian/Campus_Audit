@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { FileSpreadsheet, Upload } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { GuideBanner } from '@/components/GuideBanner';
+import { getCurrentMonthKey } from '@/lib/dateUtils';
 import { TermTip } from '@/components/TermTip';
 import { useWorkspace } from '@/components/WorkspaceProvider';
 import {
@@ -440,10 +441,9 @@ export default function BillsAndExcelPage() {
               <button
                 type="button"
                 onClick={() => {
-                  const now = new Date();
                   setScanFileName('Manual Entry');
                   setDraft({
-                    month: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
+                    month: getCurrentMonthKey(),
                     kwh: 0,
                     maxDemandKva: 0,
                     powerFactor: 0.95,
@@ -615,7 +615,9 @@ export default function BillsAndExcelPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">Rainwater / STP Recycled (kL)</label>
+                    <label className="block text-[13px] font-semibold text-[#17324d] mb-1">
+                  Rainwater / STP Recycled (kL) <span className="font-normal text-[#47596b]">(for tanker displacement %)</span>
+                </label>
                     <input
                       type="number"
                       step="any"
