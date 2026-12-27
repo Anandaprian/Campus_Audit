@@ -434,22 +434,34 @@ export default function RoomsPage() {
                     <option key={t.value} value={t.value}>{t.label}</option>
                   ))}
                 </select>
-                <input
-                  type="number"
-                  min={5}
-                  value={newRoomArea}
-                  onChange={(e) => setNewRoomArea(Number(e.target.value))}
-                  placeholder="Area (m²)"
-                  className="portal-input w-full tabular-nums"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={newRoomPeople}
-                  onChange={(e) => setNewRoomPeople(Number(e.target.value))}
-                  placeholder="People"
-                  className="portal-input w-full tabular-nums"
-                />
+                <div className="relative">
+                  <input
+                    type="number"
+                    min={5}
+                    value={newRoomArea}
+                    onChange={(e) => setNewRoomArea(Number(e.target.value))}
+                    placeholder="Area"
+                    aria-label="Room area in square meters"
+                    className="portal-input w-full tabular-nums pr-11"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[#47596b]">
+                    m²
+                  </span>
+                </div>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min={0}
+                    value={newRoomPeople}
+                    onChange={(e) => setNewRoomPeople(Number(e.target.value))}
+                    placeholder="Occupancy"
+                    aria-label="Number of people"
+                    className="portal-input w-full tabular-nums pr-16"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[#47596b]">
+                    people
+                  </span>
+                </div>
               </div>
               <button type="submit" className="portal-btn-primary">
                 Add Room
@@ -668,7 +680,7 @@ export default function RoomsPage() {
                                   if (e.target.value) updateApplianceFrequencyInline(ap.id, e.target.value);
                                   e.target.value = '';
                                 }}
-                                className="mt-1 border border-slate-200 rounded px-1.5 py-0.5 text-[11px] bg-slate-50 text-slate-700"
+                                className="mt-1.5 border border-[#b8c5d1] rounded-[2px] px-2 py-1 text-[13px] bg-white text-[#14222f]"
                               >
                                 <option value="">Switch template...</option>
                                 {USAGE_FREQUENCY_TEMPLATES.filter((t) => t.id !== 'custom').map((t) => (
@@ -676,11 +688,11 @@ export default function RoomsPage() {
                                 ))}
                               </select>
                             </td>
-                            <td className="p-2.5 font-semibold">{kwh.toLocaleString('en-IN')} kWh</td>
-                            <td className="p-2.5 font-semibold text-emerald-700">
+                            <td className="font-semibold text-[#14222f]">{kwh.toLocaleString('en-IN')} kWh</td>
+                            <td className="font-semibold text-[#0c5c42]">
                               {fmtInr(kwh * Number(workspace.college.tariffPerKwh || 8.5))}
                             </td>
-                            <td className="p-2.5 text-right">
+                            <td className="text-right">
                               <button
                                 type="button"
                                 onClick={() =>
@@ -693,7 +705,7 @@ export default function RoomsPage() {
                                     return prev;
                                   })
                                 }
-                                className="text-red-600 hover:underline font-semibold"
+                                className="text-[#a3342a] hover:underline font-semibold text-[13px]"
                               >
                                 Remove
                               </button>
